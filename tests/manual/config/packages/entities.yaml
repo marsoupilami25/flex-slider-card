@@ -1,0 +1,122 @@
+# Entities used by the test views. They go back to their initial value at each
+# restart: the views then look the same every time.
+
+input_number:
+  # The four handles, in the range shared by the views (18 to 30).
+  inputnumbertest1:
+    name: InputNumberTest1
+    min: 0
+    max: 100
+    step: 0.25
+    initial: 19
+  inputnumbertest2:
+    name: InputNumberTest2
+    min: 0
+    max: 100
+    step: 0.25
+    initial: 23
+  inputnumbertest3:
+    name: InputNumberTest3
+    min: 0
+    max: 100
+    step: 0.25
+    initial: 26
+  inputnumbertest4:
+    name: InputNumberTest4
+    min: 0
+    max: 100
+    step: 0.25
+    initial: 29
+  # Reference entity, also read by the conditions of the adaptive state
+  # (Ref>10, Ref>90, Ref<10).
+  inputnumbertestref:
+    name: InputNumberTestRef
+    min: 0
+    max: 100
+    step: 0.25
+    initial: 21
+  # Values behind the template entities below.
+  numbertestmin_value:
+    name: NumberTestMin value
+    min: 0
+    max: 50
+    step: 0.5
+    initial: 20
+  numbertestmax_value:
+    name: NumberTestMax value
+    min: 0
+    max: 50
+    step: 0.5
+    initial: 25
+  volettest_position:
+    name: VoletTest position
+    min: 0
+    max: 100
+    step: 1
+    initial: 60
+
+input_datetime:
+  inputheuretestmin:
+    name: InputHeureTestMin
+    has_date: false
+    has_time: true
+    initial: "08:00:00"
+  inputheuretestmax:
+    name: InputHeureTestMax
+    has_date: false
+    has_time: true
+    initial: "20:00:00"
+
+template:
+  - number:
+      - name: NumberTestMin
+        unique_id: fsc_numbertestmin
+        min: 0
+        max: 50
+        step: 0.5
+        unit_of_measurement: °C
+        state: "{{ states('input_number.numbertestmin_value') }}"
+        set_value:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.numbertestmin_value
+            data:
+              value: "{{ value }}"
+      - name: NumberTestMax
+        unique_id: fsc_numbertestmax
+        min: 0
+        max: 50
+        step: 0.5
+        unit_of_measurement: °C
+        state: "{{ states('input_number.numbertestmax_value') }}"
+        set_value:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.numbertestmax_value
+            data:
+              value: "{{ value }}"
+  - cover:
+      # Moves at once: it is never seen opening or closing.
+      - name: VoletTest
+        unique_id: fsc_volettest
+        device_class: shutter
+        position: "{{ states('input_number.volettest_position') | int(0) }}"
+        open_cover:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.volettest_position
+            data:
+              value: 100
+        close_cover:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.volettest_position
+            data:
+              value: 0
+        stop_cover: []
+        set_cover_position:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.volettest_position
+            data:
+              value: "{{ position }}"

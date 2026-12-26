@@ -1,8 +1,22 @@
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { defineConfig } from "vite";
 import pkg from "./package.json";
 
+// Where the test Home Assistant reads the card (npm run watch:ha). Its config
+// folder is set up by tests/manual/link_config.sh.
+function testHaOutDir() {
+  const www = join(process.env.HA_CONFIG_DIR ?? join(homedir(), "fsc-dev", "config"), "www");
+  if (!existsSync(www)) {
+    throw new Error(`${www} does not exist: run tests/manual/link_config.sh first`);
+  }
+  return join(www, "flex-slider-card");
+}
+
 export default defineConfig(({ mode }) => {
   const isDebug = mode === "debug";
+  const isTestHa = mode === "ha";
 
   return {
     define: {
@@ -10,7 +24,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       minify: false,
-      sourcemap: isDebug ? "inline" : false,
+      sourcemap: isDebug || isTestHa ? "inline" : false,
       lib: {
         entry: "src/flex-slider-card.js",
         name: "FlexSliderCard",
@@ -24,7 +38,7 @@ export default defineConfig(({ mode }) => {
           codeSplitting: false,
         },
       },
-      outDir: "dist",
+      outDir: isTestHa ? testHaOutDir() : "dist",
       emptyOutDir: true,
     },
   };

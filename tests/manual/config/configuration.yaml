@@ -1,0 +1,62 @@
+# Home Assistant configuration for the manual tests of Flex Slider Card.
+# Linked into the config folder of a test Home Assistant by
+# tests/manual/link_config.sh (see tests/manual/README.md).
+
+# Loads default set of integrations. Do not remove.
+#
+# No `http:` here: Home Assistant keeps its port in the config folder, not in YAML
+# (Settings > System > Network).
+default_config:
+
+homeassistant:
+  # Entities used by the views.
+  packages: !include_dir_named packages
+
+frontend:
+  themes: !include themes/caule.yaml
+  # Files of www/. Home Assistant lets the browser cache them for a month: the
+  # version in the URL makes it load a new one. The loader always loads the last
+  # build of the card.
+  extra_module_url:
+    - /local/community/card-mod/card-mod.js?v=4.2.1
+    - /local/community/enhanced-shutter-card/enhanced-shutter-card.js?v=1.6.1
+    - /local/flex-slider-card-loader.js
+
+lovelace:
+  dashboards:
+    horizontal-sections:
+      mode: yaml
+      filename: dashboards/horizontal_sections.yaml
+      title: 1. Horizontal sections
+      icon: mdi:view-grid-outline
+      show_in_sidebar: true
+    horizontal-masonry:
+      mode: yaml
+      filename: dashboards/horizontal_masonry.yaml
+      title: 2. Horizontal masonry
+      icon: mdi:view-dashboard-outline
+      show_in_sidebar: true
+    vertical-sections:
+      mode: yaml
+      filename: dashboards/vertical_sections.yaml
+      title: 3. Vertical sections
+      icon: mdi:view-grid
+      show_in_sidebar: true
+    vertical-masonry:
+      mode: yaml
+      filename: dashboards/vertical_masonry.yaml
+      title: 4. Vertical masonry
+      icon: mdi:view-dashboard
+      show_in_sidebar: true
+    adaptive-shutter:
+      mode: yaml
+      filename: dashboards/adaptive_shutter.yaml
+      title: 5. Adaptive state and shutter
+      icon: mdi:window-shutter
+      show_in_sidebar: true
+    dark-themes:
+      mode: yaml
+      filename: dashboards/dark_themes.yaml
+      title: 6. Dark themes
+      icon: mdi:weather-night
+      show_in_sidebar: true

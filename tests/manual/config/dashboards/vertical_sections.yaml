@@ -1,0 +1,6 @@
+title: 3. Vertical sections
+views:
+  - !include views/13_vertical_sections_basic.yml
+  - !include views/14_vertical_sections_bubbles.yml
+  - !include views/15_vertical_sections_ticks.yml
+  - !include views/16_vertical_sections_bubbles_ticks.yml

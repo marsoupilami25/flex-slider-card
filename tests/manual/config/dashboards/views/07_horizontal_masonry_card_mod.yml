@@ -1,0 +1,95 @@
+type: masonry
+path: horizontal-masonry-card-mod
+cards:
+  - type: vertical-stack
+    cards:
+      - type: entities
+        entities:
+          - input_number.inputnumbertest1
+          - input_number.inputnumbertest2
+          - input_number.inputnumbertest3
+          - input_number.inputnumbertest4
+          - input_number.inputnumbertestref
+        show_header_toggle: true
+        state_color: false
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          Styles set with **card-mod** on the inner elements of the card. card-mod must be installed.
+
+          At the start, the handles Test1 to Test4 are at 19, 23, 26 and 29, and the reference (TestRef) at 21.
+
+          ### Names
+
+          | Label | Meaning |
+          |:--|:--|
+          | **Std / Cmp** | standard / compact format |
+          | **mod slider** | style on the slider |
+          | **mod VB** | style on the values bar |
+          | **mod tip** | style on the bubbles |
+
+          ### Expected
+
+          - **mod slider**: a dashed orange outline around the slider.
+          - **mod VB**: the values are red and bold.
+          - **mod tip**: green bubbles, with an orange border and black text.
+          - The styles are still there after a refresh of the page, and while a handle moves.
+          - No style at all: card-mod is not loaded.
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std | mod slider
+    card_mod:
+      style:
+        flex-slider-card-slider$: |
+          .slider-container.std {
+            outline: 2px dashed var(--warning-color) !important;
+          }
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std | mod VB
+    valuesbaractive: true
+    valuesbar:
+      unit: C
+      mintext: Min
+      maxtext: Max
+    card_mod:
+      style:
+        flex-slider-card-valuesbar$: |
+          .valuesbar {
+            color: var(--error-color) !important;
+            font-weight: 700;
+          }
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+      - entity: input_number.inputnumbertest3
+    min: 10
+    max: 40
+    step: 1
+    name: Cmp | mod tip
+    format: compact
+    bubblesactive: true
+    bubbles:
+      unit: "%"
+    card_mod:
+      style:
+        flex-slider-card-slider$: |
+          .slider.compact .noUi-tooltip {
+            background: var(--success-color) !important;
+            color: black !important;
+            border-color: var(--warning-color) !important;
+          }
+theme: Caule Light Gray
+title: CSard_mod

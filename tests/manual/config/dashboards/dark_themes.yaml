@@ -1,0 +1,6 @@
+title: 6. Dark themes
+views:
+  - !include views/24_dark_horizontal.yml
+  - !include views/25_dark_vertical.yml
+  - !include views/26_dark_adaptive_state.yml
+  - !include views/27_dark_glass.yml

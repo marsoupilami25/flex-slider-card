@@ -1,0 +1,188 @@
+type: masonry
+path: horizontal-masonry-ticks
+cards:
+  - type: vertical-stack
+    cards:
+      - type: entities
+        entities:
+          - input_number.inputnumbertest1
+          - input_number.inputnumbertest2
+          - input_number.inputnumbertest3
+          - input_number.inputnumbertest4
+          - input_number.inputnumbertestref
+        show_header_toggle: true
+        state_color: false
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          The cards of the view *Basic*, with **ticks** under the slider. The label *Tk* is left out: every card has ticks.
+
+          At the start, the handles Test1 to Test4 are at 19, 23, 26 and 29, and the reference (TestRef) at 21.
+
+          ### Names
+
+          A heading describes the cards below it.
+
+          | Label | Meaning |
+          |:--|:--|
+          | **Std / Cmp** | standard / compact format |
+          | **no tit.** | no title: the heading above gives the labels |
+          | **4/1, 5/4, 6/2, 7/0** | ticks: number of labels / small ticks between two labels. Without these numbers: 4/0 |
+          | **VB** | values bar: the value of each handle, under the slider |
+          | **RTL** | right to left |
+          | **d2** | 2 decimals on the ticks |
+
+          ### Expected
+
+          - **Std** cards go from 18 to 30 by steps of 0.5, **Cmp** cards from 10 to 40 by steps of 1: the handles are not at the same place.
+          - The first and the last label are the ends of the slider: 18 and 30, or 10 and 40.
+          - **6/2**: 6 labels with 3 decimals, from 18.000 to 30.000.
+          - **7/0**: a label every 5, without small ticks.
+          - **5/4**: 10, 18, 25, 33, 40. The labels are rounded, since a step of 1 gives no decimals (17.5 and 32.5).
+          - **d2**: the ticks have 2 decimals, the values have none.
+          - The values bar is under the labels of the ticks and does not touch them.
+          - **RTL**: the ticks are reversed too, with 10 on the right.
+          - Move a handle, then release it: its entity takes the value, and the other cards follow.
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std | 6/2
+    ticksactive: true
+    ticks:
+      digits: manual
+      nbdigits: 3
+      majorticks: 6
+      minorticks: 2
+    valuesbaractive: false
+    valuesbar:
+      unit: °C
+      mintext: Inf
+      maxtext: Sup
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std | VB
+    ticksactive: true
+    valuesbaractive: true
+    valuesbar:
+      unit: °C
+      mintext: Inf
+      maxtext: Sup
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Std | no tit. | 4/1
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 18
+        max: 30
+        step: 0.5
+        ticksactive: true
+        ticks:
+          majorticks: 4
+          minorticks: 1
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Std | no tit. | VB
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        min: 18
+        max: 30
+        step: 0.5
+        ticksactive: true
+        valuesbaractive: true
+        valuesbar:
+          unit: °C
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+    min: 10
+    max: 40
+    step: 1
+    name: Cmp | 7/0
+    format: compact
+    ticksactive: true
+    ticks:
+      majorticks: 7
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 10
+    max: 40
+    step: 1
+    name: Cmp | VB | RTL
+    format: compact
+    ticksactive: true
+    valuesbaractive: true
+    valuesbar:
+      unit: °C
+      mintext: Min
+      maxtext: Max
+    direction: rtl
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit. | 5/4
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 10
+        max: 40
+        step: 1
+        format: compact
+        ticksactive: true
+        ticks:
+          majorticks: 5
+          minorticks: 4
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit. | d2 | VB
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        min: 10
+        max: 40
+        step: 1
+        format: compact
+        ticksactive: true
+        valuesbaractive: true
+        valuesbar:
+          unit: "%"
+        ticks:
+          digits: manual
+          nbdigits: 2
+theme: Caule Light Gray
+title: Ticks

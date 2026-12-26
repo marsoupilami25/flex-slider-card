@@ -1,0 +1,409 @@
+type: sections
+path: horizontal-sections-basic
+sections:
+  - type: grid
+    cards:
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          Plain horizontal slider in a *sections* view: 1 to 4 handles, every type of entity, with and without title and values bar.
+
+          At the start, the handles Test1 to Test4 are at 19, 23, 26 and 29, and the reference (TestRef) at 21.
+
+          ### Names
+
+          A large heading applies to all the cards down to the next one. A small heading describes the card just below it.
+
+          | Label | Meaning |
+          |:--|:--|
+          | **Std / Cmp** | standard / compact format |
+          | **no tit.** | no title: the heading above gives the labels |
+          | **VB** | values bar: the value of each handle, under the slider |
+          | **RefVB** | values bar with the reference, instead of the handles |
+          | **Ref** | reference: a grey mark that cannot be moved |
+          | **CEnd** | filled up to the end of the slider (*connectend*) |
+          | **RTL** | right to left |
+          | **inum / num / time** | entity: input_number / number / input_datetime |
+          | **g off** | no size set in the grid: the height follows the content |
+          | **r1, r2** | rows asked in the grid (height of the card) |
+          | **d1, d2** | 1 or 2 decimals in the values bar |
+          | **unit** | values with a unit |
+
+          ### Expected
+
+          - The filled part goes from the first handle to the last one. With a single handle, it starts at the beginning of the slider.
+          - **CEnd**: it goes on to the end of the slider.
+          - **VB**: one value per handle, in the same order, with its text (*Min*, *Max*) and its unit when they are set. A single value is centered.
+          - **RefVB**: only *Ref: 21.0C*, centered.
+          - **RTL**: the lowest value is on the right, on the slider and in the values bar.
+          - **inum | r1 | Ref** goes from 0 to 100 by steps of 10: Test1 and Test2 are both at 20, one on top of the other.
+          - A card is never lower than its content, even with **r1**.
+          - Hold a handle and move it: its value follows in the values bar, in color and in italics. Release it: its entity takes the value, and the other cards follow.
+          - Move a handle very quickly (less than 0.2 s): it goes back, and the entity does not change.
+  - type: grid
+    cards:
+      - type: entities
+        entities:
+          - input_number.inputnumbertest1
+          - input_number.inputnumbertest2
+          - input_number.inputnumbertest3
+          - input_number.inputnumbertest4
+          - input_number.inputnumbertestref
+        show_header_toggle: true
+        state_color: false
+        grid_options:
+          columns: full
+          rows: auto
+      - type: tile
+        entity: input_number.inputnumbertest1
+        vertical: false
+        features_position: bottom
+        grid_options:
+          columns: 6
+          rows: 1
+      - type: heading
+        heading: Std
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+        min: 18
+        max: 30
+        step: 0.5
+        name: inum | g off
+        grid_options:
+          columns: null
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        step: 10
+        name: inum | r1 | Ref
+        referenceactive: true
+        reference:
+          entity: input_number.inputnumbertestref
+          text: Ref
+        grid_options:
+          columns: 9
+          rows: 1
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        name: inum | CEnd | r1
+        connectend: true
+        grid_options:
+          columns: 9
+          rows: 1
+      - type: heading
+        icon: ""
+        heading: Std | no tit. | g off
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 18
+        max: 30
+        step: 0.5
+        grid_options:
+          columns: 12
+          rows: null
+      - type: heading
+        icon: ""
+        heading: Std | no tit. | r1
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        min: 18
+        max: 30
+        step: 0.5
+        grid_options:
+          columns: 12
+          rows: 1
+      - type: heading
+        icon: ""
+        heading: Std | VB
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        name: inum | g off
+        valuesbaractive: true
+        grid_options:
+          columns: null
+          rows: null
+        valuesbar:
+          unit: °C
+          mintext: Min
+          maxtext: Max
+      - type: custom:flex-slider-card
+        entity_min: input_datetime.inputheuretestmin
+        entity_max: input_datetime.inputheuretestmax
+        step: 10
+        name: time | r2 | RTL
+        valuesbaractive: true
+        grid_options:
+          columns: 9
+          rows: 2
+        direction: rtl
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        name: inum | RefVB
+        referenceactive: true
+        reference:
+          entity: input_number.inputnumbertestref
+          text: Ref
+          valuesbar: true
+          unit: C
+        valuesbar:
+          digits: manual
+          nbdigits: 1
+        grid_options:
+          columns: 9
+          rows: 2
+      - type: heading
+        icon: ""
+        heading: Std | no tit. | g off | d1
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        valuesbaractive: true
+        grid_options:
+          columns: 12
+          rows: null
+        valuesbar:
+          digits: manual
+          nbdigits: 1
+          unit: °C
+      - type: heading
+        icon: ""
+        heading: Std | no tit. | r1 | d1
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 18
+        max: 30
+        step: 0.5
+        valuesbaractive: true
+        grid_options:
+          columns: 12
+          rows: 1
+        valuesbar:
+          digits: manual
+          nbdigits: 1
+          unit: °C
+      - type: custom:flex-slider-card
+        entity_min: number.numbertestmin
+        entity_max: number.numbertestmax
+        min: 18
+        max: 30
+        step: 0.5
+        name: num
+        valuesbaractive: true
+        grid_options:
+          columns: null
+          rows: null
+        valuesbar:
+          unit: °C
+          mintext: Min
+          maxtext: Max
+  - type: grid
+    cards:
+      - type: heading
+        heading: Cmp
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        min: 18
+        max: 30
+        step: 0.25
+        name: inum | g off | Ref
+        format: compact
+        referenceactive: true
+        reference:
+          entity: input_number.inputnumbertestref
+          text: Ref
+        grid_options:
+          columns: null
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        name: inum | CEnd | r1
+        format: compact
+        connectend: true
+        grid_options:
+          columns: 12
+          rows: 1
+      - type: custom:flex-slider-card
+        entity_min: input_datetime.inputheuretestmin
+        entity_max: input_datetime.inputheuretestmax
+        step: 10
+        name: time | r1
+        format: compact
+        grid_options:
+          columns: 12
+          rows: 1
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit. | g off
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+        min: 18
+        max: 30
+        step: 0.5
+        format: compact
+        grid_options:
+          columns: null
+          rows: null
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit. | r1
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        format: compact
+        grid_options:
+          columns: 12
+          rows: 1
+      - type: heading
+        icon: ""
+        heading: Cmp | VB
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 18
+        max: 30
+        step: 0.5
+        name: inum | g off | RTL
+        format: compact
+        valuesbaractive: true
+        grid_options:
+          columns: null
+          rows: null
+        valuesbar:
+          unit: °C
+        direction: rtl
+      - type: custom:flex-slider-card
+        entity_min: input_datetime.inputheuretestmin
+        entity_max: input_datetime.inputheuretestmax
+        step: 10
+        name: time | r1
+        format: compact
+        valuesbaractive: true
+        grid_options:
+          columns: 12
+          rows: 1
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit. | g off | unit
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        min: 18
+        max: 30
+        step: 0.25
+        format: compact
+        valuesbaractive: true
+        grid_options:
+          columns: null
+          rows: null
+        valuesbar:
+          unit: °C
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit. | r1 | d2
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+        min: 18
+        max: 30
+        step: 0.5
+        format: compact
+        valuesbaractive: true
+        grid_options:
+          columns: 12
+          rows: 1
+        valuesbar:
+          digits: manual
+          nbdigits: 2
+          unit: °C
+max_columns: 4
+cards: []
+title: Basic
