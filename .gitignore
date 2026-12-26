@@ -2,3 +2,6 @@
 dist/
 .vscode/settings.json
 node_modules/
+coverage/
+.vitest-attachments/
+__screenshots__/

@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { defineConfig } from "vite";
-import pkg from "./package.json";
+import pkg from "./package.json" with { type: "json" };
 
 // Where the test Home Assistant reads the card (npm run watch:ha). Its config
 // folder is set up by tests/manual/link_config.sh.

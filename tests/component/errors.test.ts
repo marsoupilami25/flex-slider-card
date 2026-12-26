@@ -1,0 +1,86 @@
+// What the card shows when it cannot work.
+
+import { mountCard, see, settle, type Config } from "./harness";
+import { COVER, FakeHomeAssistant, REF, TEST1, TEST2, TIME_MIN } from "../fakes";
+
+const one: Config = { entities: [{ entity: TEST1 }] };
+
+describe("wrong configuration", () => {
+  it.each<[string, Config, string]>([
+    ["no entity", { entities: [] }, "You need to define at least one entity in 'entities'"],
+    ["empty entity", { entities: [{ entity: "" }] }, "You need to define Entity 1"],
+    ["min above max", { ...one, min: 50, max: 40 }, "Invalid range: min (50) cannot be greater than max (40)"],
+    ["domains mixed", { entities: [{ entity: TEST1 }, { entity: COVER }] }, "All configured entities must use compatible domains"],
+    ["unsupported domain", { entities: [{ entity: "light.lamp" }] }, "Unexpected 'entity_light.lamp' domain"],
+    [
+      "two values bars",
+      { ...one, valuesbaractive: true, reference: { entity: REF, valuesbar: true } },
+      "Cannot use both entity values bar and reference values bar",
+    ],
+  ])("%s", async (_name, config, message) => {
+    const { card } = await mountCard(config);
+    expect(see.message(card)).toBe(message);
+  });
+
+  it("names the wrong option", async () => {
+    const { card } = await mountCard({ ...one, format: "big" } as unknown as Config);
+    expect(see.message(card)).toContain("format");
+    const unknown = await mountCard({ ...one, colour: "red" });
+    expect(see.message(unknown.card)).toContain("colour");
+  });
+
+  it("still gives a size to Home Assistant", async () => {
+    const { card } = await mountCard({ entities: [] });
+    expect(card.getCardSize()).toBe(1);
+    expect(card.getGridOptions()).toEqual({});
+  });
+
+  it("shows the card once the configuration is right", async () => {
+    const { card, ha } = await mountCard({ entities: [] });
+    card.setConfig({ type: "custom:flex-slider-card", ...one });
+    ha.set(TEST1, 40);
+    await settle(card);
+    expect(see.message(card)).toBeUndefined();
+    expect(see.positions(card)).toEqual([40]);
+  });
+});
+
+describe("entities", () => {
+  it("shows a message for a missing entity, then the card once it is there", async () => {
+    const ha = new FakeHomeAssistant();
+    ha.remove(TEST2);
+    const { card } = await mountCard({ entities: [{ entity: TEST1 }, { entity: TEST2 }] }, { ha });
+    expect(see.message(card)).toBe("Entities not found");
+    ha.set(TEST2, 50);
+    await settle(card);
+    expect(see.message(card)).toBeUndefined();
+    expect(see.positions(card)).toEqual([19, 50]);
+  });
+
+  it("shows a message for a missing reference", async () => {
+    const ha = new FakeHomeAssistant();
+    ha.remove(REF);
+    const { card } = await mountCard({ ...one, reference: { entity: REF } }, { ha });
+    expect(see.message(card)).toBe("Entities not found");
+  });
+
+  it("refuses an input_datetime with a date", async () => {
+    const ha = new FakeHomeAssistant();
+    ha.set(TIME_MIN, "2026-12-26 08:00:00", { has_date: true, has_time: true });
+    const { card } = await mountCard({ entities: [{ entity: TIME_MIN }] }, { ha });
+    expect(see.message(card)).toBe(
+      `Entity '${TIME_MIN}' must be a time-only input_datetime (has_time: true, has_date: false); ` +
+        "got has_time: true, has_date: true",
+    );
+  });
+});
+
+it("shows the last values when it comes back in the page", async () => {
+  const { card, root, ha } = await mountCard({ ...one, valuesbaractive: true });
+  root.remove();
+  ha.set(TEST1, 15);
+  document.body.append(root);
+  await settle(card);
+  expect(see.valuesBar(card)).toEqual(["15"]);
+  await expect.poll(() => see.positions(card)).toEqual([15]);
+});
