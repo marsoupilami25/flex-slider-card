@@ -1,10 +1,25 @@
 // The card is active or inactive, depending on conditions.
 
-import { all, drag, grab, mountCard, moveTo, one, release, see, settle, type Config } from "./harness";
+import {
+  all,
+  drag,
+  grab,
+  mountCard,
+  moveTo,
+  one,
+  release,
+  see,
+  settle,
+  type Config,
+} from "./harness";
 import { REF, TEST1, TEST2, TEST3 } from "../fakes";
 import { expectCalls } from "./checks";
 
-const above = (value: number) => ({ condition: "numeric_state" as const, entity: REF, above: value });
+const above = (value: number) => ({
+  condition: "numeric_state" as const,
+  entity: REF,
+  above: value,
+});
 
 function adaptive(options: Config["adaptivestate"]): Config {
   return {
@@ -51,12 +66,16 @@ it("follows the entity of the condition, at once", async () => {
 });
 
 it("needs all the conditions", async () => {
-  const { card } = await mountCard(adaptive({ conditions: [above(10), above(90)] }));
+  const { card } = await mountCard(
+    adaptive({ conditions: [above(10), above(90)] })
+  );
   expect(active(card)).toBe(false);
 });
 
 it("applies a condition without entity to the first handle", async () => {
-  const { card, ha } = await mountCard(adaptive({ conditions: [{ condition: "numeric_state", above: 15 }] }));
+  const { card, ha } = await mountCard(
+    adaptive({ conditions: [{ condition: "numeric_state", above: 15 }] })
+  );
   expect(active(card)).toBe(true);
   ha.set(TEST1, 12);
   await settle(card);
@@ -82,7 +101,7 @@ it("unlocks them once active", async () => {
 
 it("keeps them free with editablewhenlinkedinactive", async () => {
   const { card, ha } = await mountCard(
-    adaptive({ conditions: [above(90)], editablewhenlinkedinactive: true }),
+    adaptive({ conditions: [above(90)], editablewhenlinkedinactive: true })
   );
   expect(active(card)).toBe(false);
   await drag(card, 0, 21);

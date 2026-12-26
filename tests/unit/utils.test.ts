@@ -2,7 +2,10 @@
 
 import { FlexSliderCardEntity } from "../../src/flex-slider-card-entity";
 import { minutesToTime, timeToMinutes } from "../../src/utils/utils";
-import { getEntityType, isValidEntityId } from "../../src/utils/entity-management";
+import {
+  getEntityType,
+  isValidEntityId,
+} from "../../src/utils/entity-management";
 import { COVER, FakeHomeAssistant, TEST1, TIME_MIN } from "../fakes";
 
 it.each<[number, string]>([
@@ -37,13 +40,14 @@ it.each<[unknown, boolean]>([
 });
 
 it("getEntityType", () => {
-  expect(["number.a", "input_number.a", "input_datetime.a", "cover.a"].map(getEntityType)).toEqual([
-    "number",
-    "number",
-    "time",
-    "cover",
-  ]);
-  expect(() => getEntityType("light.a")).toThrow("Unexpected 'entity_light.a' domain");
+  expect(
+    ["number.a", "input_number.a", "input_datetime.a", "cover.a"].map(
+      getEntityType
+    )
+  ).toEqual(["number", "number", "time", "cover"]);
+  expect(() => getEntityType("light.a")).toThrow(
+    "Unexpected 'entity_light.a' domain"
+  );
 });
 
 describe("entity", () => {
@@ -62,7 +66,9 @@ describe("entity", () => {
   it("cannot be read or changed without Home Assistant", async () => {
     const entity = new FlexSliderCardEntity(TEST1);
     expect(() => entity.sliderValue).toThrow(`Entity '${TEST1}' not found`);
-    await expect(entity.setSliderValue(5)).rejects.toThrow("Hass callService not initialized");
+    await expect(entity.setSliderValue(5)).rejects.toThrow(
+      "Hass callService not initialized"
+    );
   });
 
   it("sends a whole position to a cover", async () => {
@@ -70,6 +76,12 @@ describe("entity", () => {
     const entity = new FlexSliderCardEntity(COVER);
     entity.update(ha.hass);
     await entity.setSliderValue(42.6);
-    expect(ha.calls).toEqual([{ service: "cover.set_cover_position", entity: COVER, data: { position: 43 } }]);
+    expect(ha.calls).toEqual([
+      {
+        service: "cover.set_cover_position",
+        entity: COVER,
+        data: { position: 43 },
+      },
+    ]);
   });
 });

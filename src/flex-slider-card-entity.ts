@@ -1,8 +1,8 @@
 import { timeToMinutes, minutesToTime } from "./utils/utils";
-import { HomeAssistant } from "custom-card-helpers";
+import type { HomeAssistant } from "custom-card-helpers";
+import type { FlexSliderEntityDomain } from "./utils/entity-management";
 import {
   FlexSliderCardEntityType,
-  FlexSliderEntityDomain,
   getEntityDomain,
   getEntityType,
   isNumericEntityType,
@@ -11,16 +11,16 @@ import {
 export type FlexSliderCardValueType = number | string;
 type FlexSliderCardState = HomeAssistant["states"][string];
 type FlexSliderCardServiceData = Record<string, FlexSliderCardValueType>;
-type FlexSliderCardServiceCall = {
+interface FlexSliderCardServiceCall {
   domain: FlexSliderEntityDomain;
   service: FlexSliderCardService;
   data: FlexSliderCardServiceData;
-};
+}
 
-type FlexSliderCardService = "set_value" | "set_datetime" | "set_cover_position";
+type FlexSliderCardService =
+  "set_value" | "set_datetime" | "set_cover_position";
 
 export class FlexSliderCardEntity {
-  
   private _domain!: FlexSliderEntityDomain;
   private _entitytype!: FlexSliderCardEntityType;
   private _service!: FlexSliderCardService;
@@ -79,10 +79,17 @@ export class FlexSliderCardEntity {
     return this._entityid;
   }
 
-  public toText(sliderValue: number, nbdigits: number, unit = "", showText = true): string {
+  public toText(
+    sliderValue: number,
+    nbdigits: number,
+    unit = "",
+    showText = true
+  ): string {
     const value = this.toDisplay(sliderValue, nbdigits);
 
-    return showText && this._text ? `${this._text}: ${value}${unit}` : `${value}${unit}`;
+    return showText && this._text
+      ? `${this._text}: ${value}${unit}`
+      : `${value}${unit}`;
   }
 
   public toDisplay(sliderValue: number, nbdigits: number): string {
@@ -118,7 +125,7 @@ export class FlexSliderCardEntity {
       serviceCall.domain,
       serviceCall.service,
       serviceCall.data,
-      { entity_id: this.entityId },
+      { entity_id: this.entityId }
     );
   }
 
@@ -167,8 +174,8 @@ export class FlexSliderCardEntity {
 
     throw new Error(
       `Entity '${this.entityId}' must be a time-only input_datetime ` +
-      `(has_time: true, has_date: false); got has_time: ${String(state.attributes.has_time)}, ` +
-      `has_date: ${String(state.attributes.has_date)}`
+        `(has_time: true, has_date: false); got has_time: ${String(state.attributes.has_time)}, ` +
+        `has_date: ${String(state.attributes.has_date)}`
     );
   }
 
@@ -176,7 +183,9 @@ export class FlexSliderCardEntity {
     if (this._entitytype === FlexSliderCardEntityType.COVER) {
       const currentPosition = state.attributes.current_position;
       if (typeof currentPosition !== "number") {
-        throw new Error(`Cover entity '${this.entityId}' does not expose a numeric current_position`);
+        throw new Error(
+          `Cover entity '${this.entityId}' does not expose a numeric current_position`
+        );
       }
       return currentPosition;
     }
@@ -208,7 +217,7 @@ export class FlexSliderCardEntity {
         throw new Error(`Unexpected entity type '${this._entitytype}'`);
     }
   }
-  
+
   private _fromEntity(entityValue: FlexSliderCardValueType): number {
     if (isNumericEntityType(this._entitytype)) {
       return Number(entityValue);
@@ -218,5 +227,4 @@ export class FlexSliderCardEntity {
     }
     throw new Error(`Unexpected entity type '${this._entitytype}'`);
   }
-
 }

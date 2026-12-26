@@ -22,13 +22,18 @@ export interface View {
   cards: FlexSliderCardConfig[];
 }
 
-const files = import.meta.glob<string>("./manual/config/dashboards/views/*.yml", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+const files = import.meta.glob<string>(
+  "./manual/config/dashboards/views/*.yml",
+  {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }
+);
 
-export function isFlexSliderCard(item: Item): item is Item & FlexSliderCardConfig {
+export function isFlexSliderCard(
+  item: Item
+): item is Item & FlexSliderCardConfig {
   return item.type === "custom:flex-slider-card";
 }
 

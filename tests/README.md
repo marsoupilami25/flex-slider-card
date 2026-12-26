@@ -5,6 +5,7 @@
 | `component/` | the card in Chromium, used with a real mouse | `npm run test:component` |
 | `unit/` | the logic, without browser | `npm run test:unit` |
 | `visual/` | an image of each view, compared with its reference | `npm run test:visual` |
+| `lint/` | ESLint, Prettier and the types | `npm run test:lint` |
 | [manual/](manual/README.md) | views checked by eye in a test Home Assistant | [manual/README.md](manual/README.md) |
 
 They all use the same views, `manual/config/dashboards/views/`, or the same
@@ -26,7 +27,7 @@ On a new Linux, add `--with-deps` to install the system libraries too.
 | `npm run test:coverage` | the same, and shows the code that no test reaches (details in `coverage/index.html`) |
 | `npm run typecheck` | checks the types of the card and of the tests |
 
-In VS Code, the **Testing** tab shows the three groups, with the extension
+In VS Code, the **Testing** tab shows the four groups, with the extension
 [Vitest](https://marketplace.visualstudio.com/items?itemName=vitest.explorer).
 
 No Home Assistant is needed: [fakes.ts](fakes.ts) replaces it. It records the
@@ -74,6 +75,16 @@ The images show the headings and the cards of this project only, in columns of
 400 px, with the colors of the theme of the view. The elements of Home Assistant
 and card-mod are replaced by simple ones: check the result in a real Home
 Assistant with the [manual tests](manual/README.md).
+
+### Lint
+
+The same commands as in a terminal: `npm run lint` (ESLint, then Prettier) and
+`npm run typecheck`. `npm run format` corrects the format, and what ESLint can
+correct.
+
+The rules are those of the Home Assistant frontend that apply to a card
+(`eslint.config.mjs`). `src/frontend/`, copied from this frontend, is neither
+linted nor formatted.
 
 ### Control tests
 

@@ -5,5 +5,7 @@ export function expectCalls(
   ha: FakeHomeAssistant,
   ...calls: [service: string, entity: string, data: Record<string, unknown>][]
 ): void {
-  expect(ha.calls).toEqual(calls.map(([service, entity, data]) => ({ service, entity, data })));
+  expect(ha.calls).toEqual(
+    calls.map(([service, entity, data]) => ({ service, entity, data }))
+  );
 }

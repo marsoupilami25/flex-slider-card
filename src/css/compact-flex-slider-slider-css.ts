@@ -1,4 +1,4 @@
-export const compactFlexSliderSliderCardCss: string = `
+export const compactFlexSliderSliderCardCss = `
   
   .slider-container.compact {
     width: 100%;

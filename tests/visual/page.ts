@@ -41,11 +41,19 @@ const PICTURE = "linear-gradient(135deg, #0a050b, #3f244c 50%, #120a15)";
 
 /** It adds the styles of the views: `element$` is the shadow root of an element of the card. */
 class StandInCardMod extends HTMLElement {
-  static applyToElement(card: HTMLElement, _type: string, options: { style: Record<string, string> }): void {
+  static applyToElement(
+    card: HTMLElement,
+    _type: string,
+    options: { style: Record<string, string> }
+  ): void {
     for (const [path, css] of Object.entries(options.style)) {
-      const root = card.shadowRoot?.querySelector(path.replace(/\$$/, ""))?.shadowRoot;
+      const root = card.shadowRoot?.querySelector(
+        path.replace(/\$$/, "")
+      )?.shadowRoot;
       if (!path.endsWith("$") || !root) {
-        throw new Error(`The stand-in for card-mod cannot apply the style of '${path}'`);
+        throw new Error(
+          `The stand-in for card-mod cannot apply the style of '${path}'`
+        );
       }
       const style = document.createElement("style");
       style.textContent = css;
@@ -67,7 +75,10 @@ beforeEach(() => {
 /* Layout                                           */
 /****************************************************/
 
-function element(style: Partial<CSSStyleDeclaration>, ...children: Node[]): HTMLElement {
+function element(
+  style: Partial<CSSStyleDeclaration>,
+  ...children: Node[]
+): HTMLElement {
   const result = document.createElement("div");
   Object.assign(result.style, style);
   result.append(...children);
@@ -76,7 +87,11 @@ function element(style: Partial<CSSStyleDeclaration>, ...children: Node[]): HTML
 
 function heading(item: Item): HTMLElement {
   const title = item.heading_style !== "subtitle";
-  const result = element({ fontSize: title ? "16px" : "14px", fontWeight: title ? "500" : "400", padding: "4px" });
+  const result = element({
+    fontSize: title ? "16px" : "14px",
+    fontWeight: title ? "500" : "400",
+    padding: "4px",
+  });
   result.textContent = item.heading ?? "";
   return result;
 }
@@ -105,11 +120,19 @@ function section(items: Item[], ha: FakeHomeAssistant): HTMLElement {
     const { card } = createCard(item as Config, { ha });
     const own = card.getGridOptions();
     const asked = { ...own, ...item.grid_options };
-    const limit = (value: number, min = 1, max = Infinity): number => Math.max(min, Math.min(value, max));
+    const limit = (value: number, min = 1, max = Infinity): number =>
+      Math.max(min, Math.min(value, max));
     const columns =
       (asked.columns as unknown) === "full"
         ? 12
-        : Math.min(12, limit(Number(asked.columns ?? 12), asked.min_columns, asked.max_columns));
+        : Math.min(
+            12,
+            limit(
+              Number(asked.columns ?? 12),
+              asked.min_columns,
+              asked.max_columns
+            )
+          );
     const box = element({ gridColumn: `span ${columns}` }, card);
     if (typeof asked.rows === "number") {
       const rows = limit(asked.rows, asked.min_rows, asked.max_rows);
@@ -131,26 +154,35 @@ function masonry(items: Item[], ha: FakeHomeAssistant): HTMLElement[] {
       const { card } = createCard(item as Config, { ha, view: "masonry" });
       return { box: element({}, card), size: card.getCardSize() as number };
     }
-    const children = (item.cards ?? []).map(build).filter((child) => child !== undefined);
+    const children = (item.cards ?? [])
+      .map(build)
+      .filter((child) => child !== undefined);
     if (children.length === 0) {
       return undefined;
     }
     return {
       box: element(
         { display: "flex", flexDirection: "column", gap: `${GAP}px` },
-        ...children.map((child) => child.box),
+        ...children.map((child) => child.box)
       ),
       size: children.reduce((sum, child) => sum + child.size, 0),
     };
   };
   const columns = [0, 1, 2, 3].map(() => ({
-    box: element({ display: "flex", flexDirection: "column", gap: `${GAP}px`, width: `${COLUMN}px` }),
+    box: element({
+      display: "flex",
+      flexDirection: "column",
+      gap: `${GAP}px`,
+      width: `${COLUMN}px`,
+    }),
     size: 0,
   }));
   for (const item of items) {
     const built = build(item);
     if (built) {
-      const shortest = columns.reduce((best, column) => (column.size < best.size ? column : best));
+      const shortest = columns.reduce((best, column) =>
+        column.size < best.size ? column : best
+      );
       shortest.box.append(built.box);
       shortest.size += built.size;
     }
@@ -163,22 +195,33 @@ function masonry(items: Item[], ha: FakeHomeAssistant): HTMLElement[] {
 /****************************************************/
 
 /** Show elements side by side, with a theme, and return what the image must show. */
-export async function show(columns: HTMLElement[], theme?: string): Promise<HTMLElement> {
+export async function show(
+  columns: HTMLElement[],
+  theme?: string
+): Promise<HTMLElement> {
   if (theme && !themes[theme]) {
     throw new Error(`Unknown theme: ${theme}`);
   }
-  const values = { ...DEFAULT_THEME, ...(theme && themes[theme]) } as Record<string, string>;
-  const root = element({
-    display: "flex",
-    alignItems: "flex-start",
-    gap: "32px",
-    boxSizing: "border-box",
-    width: "max-content",
-    padding: "16px",
-    background: values["lovelace-background"] ? PICTURE : "var(--primary-background-color)",
-    color: "var(--primary-text-color)",
-    font: "14px/1.6 Roboto, Noto, sans-serif",
-  }, ...columns);
+  const values = { ...DEFAULT_THEME, ...(theme && themes[theme]) } as Record<
+    string,
+    string
+  >;
+  const root = element(
+    {
+      display: "flex",
+      alignItems: "flex-start",
+      gap: "32px",
+      boxSizing: "border-box",
+      width: "max-content",
+      padding: "16px",
+      background: values["lovelace-background"]
+        ? PICTURE
+        : "var(--primary-background-color)",
+      color: "var(--primary-text-color)",
+      font: "14px/1.6 Roboto, Noto, sans-serif",
+    },
+    ...columns
+  );
   for (const [name, value] of Object.entries(values)) {
     root.style.setProperty(`--${name}`, String(value));
   }
@@ -187,7 +230,10 @@ export async function show(columns: HTMLElement[], theme?: string): Promise<HTML
   await settle();
   await document.fonts.ready;
   // The whole view must be visible to be in the image
-  await page.viewport(Math.ceil(root.offsetWidth), Math.ceil(root.offsetHeight));
+  await page.viewport(
+    Math.ceil(root.offsetWidth),
+    Math.ceil(root.offsetHeight)
+  );
   await settle();
   return root;
 }

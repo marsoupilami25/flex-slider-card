@@ -1,7 +1,16 @@
 // What the card shows while the user moves a handle, and when Home Assistant
 // changes something or refuses the new value.
 
-import { drag, grab, mountCard, moveTo, release, see, settle, type Config } from "./harness";
+import {
+  drag,
+  grab,
+  mountCard,
+  moveTo,
+  release,
+  see,
+  settle,
+  type Config,
+} from "./harness";
 import { REF, TEST1, TEST2, TEST3 } from "../fakes";
 
 const three: Config = {
@@ -52,7 +61,10 @@ describe("display during a move", () => {
 
 describe("changes of Home Assistant during a move", () => {
   it("does not move the handles under the hand of the user, then catches up", async () => {
-    const { card, ha } = await mountCard({ ...three, reference: { entity: REF } });
+    const { card, ha } = await mountCard({
+      ...three,
+      reference: { entity: REF },
+    });
     await grab(card, 0);
     await moveTo(card, 21);
     ha.set(REF, 35);
@@ -70,14 +82,28 @@ describe("changes of Home Assistant during a move", () => {
 describe("refused by Home Assistant", () => {
   it.each<[string, unknown, string]>([
     ["an error", new Error("Not allowed"), "Not allowed"],
-    ["the error object of a service call", { code: "home_assistant_error", message: "Out of range" }, "Out of range"],
-    ["something else", "timeout", "Error occurred while updating slider values: timeout"],
-  ])("puts the handle back and shows the message: %s", async (_name, failure, message) => {
-    const { card, ha, notifications } = await mountCard({ ...three, valuesbaractive: true });
-    ha.failure = failure;
-    await drag(card, 0, 21);
-    expect(notifications).toEqual([message]);
-    expect(see.valuesBar(card)).toEqual(["19", "23", "26"]);
-    await expect.poll(() => see.positions(card)).toEqual([19, 23, 26]);
-  });
+    [
+      "the error object of a service call",
+      { code: "home_assistant_error", message: "Out of range" },
+      "Out of range",
+    ],
+    [
+      "something else",
+      "timeout",
+      "Error occurred while updating slider values: timeout",
+    ],
+  ])(
+    "puts the handle back and shows the message: %s",
+    async (_name, failure, message) => {
+      const { card, ha, notifications } = await mountCard({
+        ...three,
+        valuesbaractive: true,
+      });
+      ha.failure = failure;
+      await drag(card, 0, 21);
+      expect(notifications).toEqual([message]);
+      expect(see.valuesBar(card)).toEqual(["19", "23", "26"]);
+      await expect.poll(() => see.positions(card)).toEqual([19, 23, 26]);
+    }
+  );
 });

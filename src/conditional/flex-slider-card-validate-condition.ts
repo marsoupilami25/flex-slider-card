@@ -233,7 +233,7 @@ function checkOrCondition(
  * @returns true if conditions are respected
  */
 export function checkConditionsMet(
-  conditions: (Condition)[],
+  conditions: Condition[],
   hass: HomeAssistant,
   context: ConditionContext
 ): boolean {
@@ -366,9 +366,7 @@ function validateNumericStateCondition(condition: NumericStateCondition) {
  * @param conditions conditions to apply
  * @returns true if conditions are validated
  */
-export function validateConditionalConfig(
-  conditions: (Condition)[]
-): boolean {
+export function validateConditionalConfig(conditions: Condition[]): boolean {
   return conditions.every((c) => {
     if ("condition" in c) {
       switch (c.condition) {

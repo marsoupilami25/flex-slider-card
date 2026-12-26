@@ -10,7 +10,12 @@ afterEach(() => {
 
 it("detects a time condition that gives a wrong result", () => {
   const { hass } = new FakeHomeAssistant();
-  const night = () => checkConditionsMet([{ condition: "time", after: "22:00", before: "06:00" }], hass, {});
+  const night = () =>
+    checkConditionsMet(
+      [{ condition: "time", after: "22:00", before: "06:00" }],
+      hass,
+      {}
+    );
   vi.useFakeTimers();
   vi.setSystemTime(new Date(2026, 0, 15, 23, 0));
   expect(night()).toBe(true);

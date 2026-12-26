@@ -5,15 +5,18 @@ import { all, createCard, see, settle } from "./harness";
 import { FakeHomeAssistant } from "../fakes";
 import { views } from "../views";
 
-const dashboards = import.meta.glob<string>("../manual/config/dashboards/*.yaml", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+const dashboards = import.meta.glob<string>(
+  "../manual/config/dashboards/*.yaml",
+  {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }
+);
 
 it("finds the views of the dashboards", () => {
   const used = Object.values(dashboards).flatMap((content) =>
-    [...content.matchAll(/!include views\/(\S+)/g)].map((match) => match[1]),
+    [...content.matchAll(/!include views\/(\S+)/g)].map((match) => match[1])
   );
   expect(views.length).toBeGreaterThan(0);
   expect(used.sort()).toEqual(views.map((view) => view.name).sort());
@@ -23,7 +26,9 @@ describe.each(views)("$name", ({ kind, cards }) => {
   it(`renders its ${cards.length} card(s) without error`, async () => {
     expect(cards.length).toBeGreaterThan(0);
     const ha = new FakeHomeAssistant();
-    const mounted = cards.map((config) => createCard(config, { ha, view: kind }));
+    const mounted = cards.map((config) =>
+      createCard(config, { ha, view: kind })
+    );
     document.body.replaceChildren(...mounted.map(({ root }) => root));
     await settle();
 
@@ -39,18 +44,30 @@ describe.each(views)("$name", ({ kind, cards }) => {
       expect.soft(see.title(card), label).toBe(config.name);
       expect.soft(see.handles(card), label).toHaveLength(handles);
       if (!config.bubbles?.dragonly) {
-        expect.soft(see.bubbles(card), label).toHaveLength(config.bubblesactive ? handles : 0);
+        expect
+          .soft(see.bubbles(card), label)
+          .toHaveLength(config.bubblesactive ? handles : 0);
       }
-      expect.soft(see.referenceBubble(card) !== undefined, label).toBe(reference?.bubble === true);
-      expect.soft(see.valuesBar(card), label).toHaveLength(
-        referenceBar ? 1 : config.valuesbaractive && !vertical ? handles : 0,
-      );
+      expect
+        .soft(see.referenceBubble(card) !== undefined, label)
+        .toBe(reference?.bubble === true);
+      expect
+        .soft(see.valuesBar(card), label)
+        .toHaveLength(
+          referenceBar ? 1 : config.valuesbaractive && !vertical ? handles : 0
+        );
       const labels = config.ticksactive ? (config.ticks?.majorticks ?? 4) : 0;
       expect.soft(see.labels(card), label).toHaveLength(labels);
-      expect.soft(see.smallTicks(card), label).toBe(labels && (labels - 1) * (config.ticks?.minorticks ?? 0));
-      expect.soft(see.led(card) !== undefined, label).toBe(config.adaptivestateactive === true);
+      expect
+        .soft(see.smallTicks(card), label)
+        .toBe(labels && (labels - 1) * (config.ticks?.minorticks ?? 0));
+      expect
+        .soft(see.led(card) !== undefined, label)
+        .toBe(config.adaptivestateactive === true);
       expect.soft(all(card, ".noUi-vertical").length > 0, label).toBe(vertical);
-      expect.soft(card.getBoundingClientRect().height, label).toBeGreaterThan(20);
+      expect
+        .soft(card.getBoundingClientRect().height, label)
+        .toBeGreaterThan(20);
     });
   });
 });
