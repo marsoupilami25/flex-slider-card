@@ -1,0 +1,57 @@
+name: PR rules
+
+# The rules of a pull request (CONTRIBUTING.md):
+# - exactly one label of type: it gives the section of the release notes;
+# - an issue it closes ("Fixes #n" in the description, or linked in the
+#   Development box). Pull requests of Dependabot need no issue.
+# Linking an issue in the Development box does not run the check again: re-run
+# it, or edit the description.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+
+jobs:
+  pr-rules:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const types = ["bug", "enhancement", "documentation", "tech", "breaking-change"];
+            // Read now, not from the event: a run started again sees the labels of today
+            const { repository } = await github.graphql(
+              `query ($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequest(number: $number) {
+                    labels(first: 50) { nodes { name } }
+                    closingIssuesReferences(first: 1) { totalCount }
+                  }
+                }
+              }`,
+              { owner: context.repo.owner, repo: context.repo.repo, number: context.payload.pull_request.number }
+            );
+            const pr = repository.pullRequest;
+            const errors = [];
+
+            const labels = pr.labels.nodes.map((label) => label.name).filter((name) => types.includes(name));
+            if (labels.length !== 1) {
+              errors.push(
+                `Set exactly one label of type (${types.join(", ")}); found: ${labels.join(", ") || "none"}.`
+              );
+            }
+
+            if (
+              context.payload.pull_request.user.login !== "dependabot[bot]" &&
+              pr.closingIssuesReferences.totalCount === 0
+            ) {
+              errors.push('Link the issue it closes: "Fixes #n" in the description.');
+            }
+
+            if (errors.length) {
+              errors.forEach((error) => core.error(error));
+              core.setFailed("The pull request does not follow CONTRIBUTING.md.");
+            }

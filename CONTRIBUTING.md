@@ -28,10 +28,14 @@ Every change goes the same way, the maintainer's included:
 3. **A pull request** to `main`, filled from its template:
    - `Fixes #<issue number>` in the description;
    - the type of the change. It becomes **exactly one label of type** (below),
-     which the maintainer sets if you cannot.
-4. **The checks.** Run the tests and the lint on your computer
-   ([dev/README.md](dev/README.md#before-a-pull-request)). GitHub checks that
-   HACS accepts the card.
+     which the maintainer sets if you cannot. The check `pr-rules` fails
+     without the issue or the label.
+4. **The checks** must pass:
+   - `lint`, `card` and `visual`: the lint, the tests and the build. Run them on
+     your computer first ([dev/README.md](dev/README.md#before-a-pull-request));
+   - `hacs`: HACS accepts the card;
+   - `ha-config`: the latest Home Assistant accepts the configuration of the
+     manual tests.
 5. **Squash merge**: the title of the pull request becomes the commit on
    `main`. Write it as the line of a changelog, e.g. *Add a color per handle*.
 

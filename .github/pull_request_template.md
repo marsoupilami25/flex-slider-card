@@ -1,6 +1,7 @@
 ## Related issue
 
-<!-- Every pull request comes from an open issue (CONTRIBUTING.md). -->
+<!-- Every pull request comes from an open issue (CONTRIBUTING.md). The check
+`pr-rules` fails without it. -->
 
 Fixes #
 

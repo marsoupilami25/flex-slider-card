@@ -134,18 +134,37 @@ card, download it again in HACS.
 
 ## Release
 
-For the maintainer. A release is a tag `vX.Y.Z` on `main`:
+For the maintainer. A release is a tag `vX.Y.Z` on `main`. The version goes
+through a pull request, like any change:
+
+1. On the branch of the release issue:
+
+   ```bash
+   npm version minor --no-git-tag-version     # or major, patch, X.Y.Z
+   ```
+
+   This changes the version in `package.json` and `package-lock.json`. Commit
+   them, and open the pull request with the labels `tech` and
+   `ignore-for-release`.
+2. Once it is merged, tag `main`:
+
+   ```bash
+   git switch main && git pull
+   git tag -a vX.Y.Z -m vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+The tag starts [release.yml](../.github/workflows/release.yml): the tests again,
+the check that the tag is the version of `package.json`, the build, then the
+GitHub release with `flex-slider-card.js`. Its notes are made from the labels of
+the merged pull requests ([release.yml](../.github/release.yml)). HACS then offers
+the new version.
+
+If the workflow fails, there is no release. Fix through a pull request, then move
+the tag to the new commit of `main`:
 
 ```bash
+git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z
 git switch main && git pull
-npm ci
-npm version minor          # or major, patch
-git push --follow-tags
+git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z
 ```
-
-`npm version` changes the version in `package.json` and `package-lock.json`, then
-makes the commit and the tag. The tag starts
-[release-on-tag.yml](../.github/workflows/release-on-tag.yml): it builds the card
-and creates the GitHub release, with notes made from the labels of the merged
-pull requests ([release.yml](../.github/release.yml)). HACS then offers the new
-version.
