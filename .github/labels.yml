@@ -1,0 +1,43 @@
+# The labels of the repository (CONTRIBUTING.md). Synchronized by
+# .github/workflows/labels.yml: a label missing here is deleted.
+
+# Type: exactly one on a pull request; it gives the section of the release
+# notes (.github/release.yml)
+- name: bug
+  color: "d73a4a"
+  description: Something does not work as described
+- name: enhancement
+  color: "a2eeef"
+  description: New feature or improvement
+- name: documentation
+  color: "0075ca"
+  description: Documentation only
+- name: tech
+  color: "5319e7"
+  description: Refactoring, dependencies, CI, tests
+- name: breaking-change
+  color: "b60205"
+  description: Changes existing behavior or configuration (next major version)
+
+# State
+- name: needs-triage
+  color: "ededed"
+  description: New, not yet looked at
+- name: needs-info
+  color: "d876e3"
+  description: Waiting for an answer of the author
+- name: duplicate
+  color: "cfd3d7"
+  description: This issue or pull request already exists
+- name: wontfix
+  color: "ffffff"
+  description: This will not be worked on
+- name: good first issue
+  color: "7057ff"
+  description: Good for newcomers
+- name: help wanted
+  color: "008672"
+  description: Extra attention is needed
+- name: ignore-for-release
+  color: "eeeeee"
+  description: Left out of the release notes
