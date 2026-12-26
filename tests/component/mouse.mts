@@ -7,12 +7,9 @@ import type {} from "@vitest/browser-playwright";
 export type MouseAction = "move" | "down" | "up";
 
 /** `x` and `y`, for "move": a point of the page of the test, which is a frame of the page of Vitest. */
-export const mouse: BrowserCommand<[action: MouseAction, x?: number, y?: number]> = async (
-  { page, iframe },
-  action,
-  x = 0,
-  y = 0,
-) => {
+export const mouse: BrowserCommand<
+  [action: MouseAction, x?: number, y?: number]
+> = async ({ page, iframe }, action, x = 0, y = 0) => {
   if (action !== "move") {
     await page.mouse[action]();
     return;
@@ -23,7 +20,9 @@ export const mouse: BrowserCommand<[action: MouseAction, x?: number, y?: number]
     throw new Error("The page of the test is not visible");
   }
   // Vitest can zoom the frame out, to show it in its interface
-  const width = await frame.evaluate((element) => (element as HTMLIFrameElement).clientWidth);
+  const width = await frame.evaluate(
+    (element) => (element as HTMLIFrameElement).clientWidth
+  );
   const zoom = box.width / width;
   await page.mouse.move(box.x + x * zoom, box.y + y * zoom, { steps: 4 });
 };

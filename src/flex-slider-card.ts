@@ -1,16 +1,22 @@
-import { html, css, LitElement, unsafeCSS, nothing, PropertyValues } from "lit";
+import type { PropertyValues } from "lit";
+import { html, css, LitElement, unsafeCSS, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
-import { stdFlexSliderCardCss } from "./css/std-flex-slider-css"
-import { compactFlexSliderCardCss } from "./css/compact-flex-slider-css"
+import { stdFlexSliderCardCss } from "./css/std-flex-slider-css";
+import { compactFlexSliderCardCss } from "./css/compact-flex-slider-css";
 import { FlexSliderCardConfigMngr } from "./config/flex-slider-card-config-mngr";
-import { FlexSliderCardConfig, flexSliderCardConfigStruct } from "./config/flex-slider-card-config-type";
+import type { FlexSliderCardConfig } from "./config/flex-slider-card-config-type";
+import { flexSliderCardConfigStruct } from "./config/flex-slider-card-config-type";
 import { checkConditionsMet } from "./conditional/flex-slider-card-validate-condition";
 import { debuglog } from "./utils/utils";
-import { HomeAssistant, LovelaceCard, LovelaceCardEditor } from "custom-card-helpers";
+import type {
+  HomeAssistant,
+  LovelaceCard,
+  LovelaceCardEditor,
+} from "custom-card-helpers";
 import "./flex-slider-card-valuesbar";
 import "./flex-slider-card-slider";
-import { FlexSliderCardValuesBar } from "./flex-slider-card-valuesbar";
-import { FlexSliderCardSlider } from "./flex-slider-card-slider";
+import type { FlexSliderCardValuesBar } from "./flex-slider-card-valuesbar";
+import type { FlexSliderCardSlider } from "./flex-slider-card-slider";
 import { flexSliderCardConfigStub } from "./config/flex-slider-card-config-stub";
 import { assert } from "superstruct";
 import { getVersion } from "./utils/version";
@@ -20,40 +26,47 @@ import { CARD_HEIGHT_BASE, INTER_CARD } from "./type/constants";
 // Stays visible in production — useful for version-mismatch debugging in HA.
 console.info(
   `%c  FLEX-SLIDER-CARD %c  v${getVersion()}  `,
-  'color: black; font-weight: bold; background: violet',
-  'color: violet; font-weight: bold',
+  "color: black; font-weight: bold; background: violet",
+  "color: violet; font-weight: bold"
 );
 
 // Registering with window.customCards makes your card appear in the Lovelace
 // "Add Card" UI picker with a name and description. This array is shared by all
 // custom cards on the page, so we guard with `|| []` before pushing.
 interface WindowWithCustomCards extends Window {
-  customCards?: Array<{ type: string; name: string; description: string; preview?: boolean }>;
+  customCards?: {
+    type: string;
+    name: string;
+    description: string;
+    preview?: boolean;
+  }[];
 }
 
 const windowWithCustomCards = window as unknown as WindowWithCustomCards;
 windowWithCustomCards.customCards ??= [];
-if (!windowWithCustomCards.customCards.some((card) => card.type === "flex-slider-card")) {
+if (
+  !windowWithCustomCards.customCards.some(
+    (card) => card.type === "flex-slider-card"
+  )
+) {
   windowWithCustomCards.customCards.push({
-  type: 'flex-slider-card',
-  name: 'Flex Slider Card',
-  description: 'Card to adjust entities with a single slider',
+    type: "flex-slider-card",
+    name: "Flex Slider Card",
+    description: "Card to adjust entities with a single slider",
   });
 }
 
-type GridOptions =
-  {
-    rows?: number;
-    min_rows?: number;
-    max_rows?: number;
-    columns?: number;
-    min_columns?: number;
-    max_columns?: number;
-  };
+interface GridOptions {
+  rows?: number;
+  min_rows?: number;
+  max_rows?: number;
+  columns?: number;
+  min_columns?: number;
+  max_columns?: number;
+}
 
 @customElement("flex-slider-card")
 export class FlexSliderCard extends LitElement implements LovelaceCard {
-
   /****************************************************/
   /* private parameters                               */
   /****************************************************/
@@ -64,15 +77,15 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
   private _error?: string;
   @state()
   private _runtimeError?: string;
-  @query('flex-slider-card-slider')
+  @query("flex-slider-card-slider")
   private _slider!: FlexSliderCardSlider;
-  @query('flex-slider-card-valuesbar')
+  @query("flex-slider-card-valuesbar")
   private _valuesBar?: FlexSliderCardValuesBar;
 
-  private _firstUpdate: boolean = true;           // flag to indicate if it is the first update of the card
-  private _config?: FlexSliderCardConfigMngr;        // reference to the card configuration
-  private _dashboardType?: 'masonry' | 'sections'; // deduced from which sizing method HA calls
-  private _hasDeferredEntityUpdate: boolean = false;
+  private _firstUpdate = true; // flag to indicate if it is the first update of the card
+  private _config?: FlexSliderCardConfigMngr; // reference to the card configuration
+  private _dashboardType?: "masonry" | "sections"; // deduced from which sizing method HA calls
+  private _hasDeferredEntityUpdate = false;
   private _lastAdaptiveStateConditionResult?: boolean;
 
   static override styles = css`
@@ -92,7 +105,8 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
       border-radius: 50%;
       border: 1px solid var(--divider-color);
       background: var(--disabled-text-color);
-      box-shadow: 0 0 0 1px var(--card-background-color, var(--ha-card-background));
+      box-shadow: 0 0 0 1px
+        var(--card-background-color, var(--ha-card-background));
       pointer-events: none;
       z-index: 1;
     }
@@ -119,7 +133,9 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
     await import("./config/flex-slider-card-config-editor");
-    return document.createElement("flex-slider-card-config-editor") as LovelaceCardEditor;
+    return document.createElement(
+      "flex-slider-card-config-editor"
+    ) as LovelaceCardEditor;
   }
 
   public static getStubConfig(): FlexSliderCardConfig {
@@ -148,8 +164,6 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
     }
   }
 
-
-
   /****************************************************/
   /* Public methods - Home Assistant                  */
   /****************************************************/
@@ -173,79 +187,85 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
 
   public getCardSize(): number | Promise<number> {
     debuglog("getCardSize");
-    this._dashboardType = 'masonry';
+    this._dashboardType = "masonry";
     if (!this._config) {
       return 1;
     }
     if (this._config.isVertical) {
-      return this._config.sliderVerticalHeight ?? this._config.sliderVerticalHeightDefault;
+      return (
+        this._config.sliderVerticalHeight ??
+        this._config.sliderVerticalHeightDefault
+      );
     }
     const hasReferenceBubble = this._config.hasReferenceBubble;
     const valuesBarSize = this._getValuesBarSize();
-    const size = 1 +
+    const size =
+      1 +
       (this._config.hasTitle ? 1 : 0) +
       valuesBarSize +
-      ((this._config.hasBubbles || hasReferenceBubble) ? 1 : 0)
-      + (this._config.hasTicks ? 1 : 0);
+      (this._config.hasBubbles || hasReferenceBubble ? 1 : 0) +
+      (this._config.hasTicks ? 1 : 0);
 
     if (this._config.isStd) {
       return size;
-    } else if (this._config.isCompact) {
-      return Math.round(size * 2 / 3);
-    } else {
-      throw new Error("Invalid format in getCardSize");
     }
+    if (this._config.isCompact) {
+      return Math.round((size * 2) / 3);
+    }
+    throw new Error("Invalid format in getCardSize");
   }
 
   public getGridOptions(): GridOptions {
     debuglog("getGridOptions");
-    this._dashboardType = 'sections';
+    this._dashboardType = "sections";
     if (!this._config) {
       return {};
     }
 
     if (this._config.isVertical) {
-      if (this._shallForceHeight() || this._config.sliderVerticalHeight == null) {
+      if (
+        this._shallForceHeight() ||
+        this._config.sliderVerticalHeight == null
+      ) {
         return {
           rows: 2,
           min_rows: this._config.sliderVerticalHeightDefault,
           max_columns: 12,
           min_columns: 1,
         };
-      } else {
-        const vh = this._config.sliderVerticalHeight;
-        return {
-          rows: vh,
-          min_rows: vh,
-          max_columns: 12,
-          min_columns: 1,
-        };
       }
-    } else {
-      const hasReferenceBubble = this._config.hasReferenceBubble;
-      const valuesBarSize = this._getValuesBarSize();
-      const size = 1 +
-        (this._config.hasTitle ? 1 : 0) +
-        valuesBarSize +
-        ((this._config.hasBubbles || hasReferenceBubble) ? 1 : 0) +
-        (this._config.hasTicks ? 1 : 0);
-
-      if (this._config.isStd) {
-        return {
-          min_rows: Math.round(size / 2),
-          min_columns: 6,
-          max_columns: 12
-        };
-      } else if (this._config.isCompact) {
-        return {
-          min_rows: Math.round(size / 2.5),
-          min_columns: 2,
-          max_columns: 9
-        };
-      } else {
-        throw new Error("Invalid format in getGridOptions");
-      }
+      const vh = this._config.sliderVerticalHeight;
+      return {
+        rows: vh,
+        min_rows: vh,
+        max_columns: 12,
+        min_columns: 1,
+      };
     }
+    const hasReferenceBubble = this._config.hasReferenceBubble;
+    const valuesBarSize = this._getValuesBarSize();
+    const size =
+      1 +
+      (this._config.hasTitle ? 1 : 0) +
+      valuesBarSize +
+      (this._config.hasBubbles || hasReferenceBubble ? 1 : 0) +
+      (this._config.hasTicks ? 1 : 0);
+
+    if (this._config.isStd) {
+      return {
+        min_rows: Math.round(size / 2),
+        min_columns: 6,
+        max_columns: 12,
+      };
+    }
+    if (this._config.isCompact) {
+      return {
+        min_rows: Math.round(size / 2.5),
+        min_columns: 2,
+        max_columns: 9,
+      };
+    }
+    throw new Error("Invalid format in getGridOptions");
   }
 
   /****************************************************/
@@ -253,9 +273,8 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
   /****************************************************/
 
   protected override shouldUpdate(changedProps: Map<string, unknown>): boolean {
-    if (!this._config || 
-      !this.hass || 
-      !changedProps.has("hass")) { // if change does not come from hass change, we consider it is not an update triggered by HA and we do not check entities update to avoid blocking the update in case of error in the entities management
+    if (!this._config || !this.hass || !changedProps.has("hass")) {
+      // if change does not come from hass change, we consider it is not an update triggered by HA and we do not check entities update to avoid blocking the update in case of error in the entities management
       return true;
     }
 
@@ -267,7 +286,8 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
       return true;
     }
 
-    const adaptiveStateConditionResult = this._getAdaptiveStateConditionResult();
+    const adaptiveStateConditionResult =
+      this._getAdaptiveStateConditionResult();
     const adaptiveStateConditionChanged =
       adaptiveStateConditionResult !== this._lastAdaptiveStateConditionResult;
     this._lastAdaptiveStateConditionResult = adaptiveStateConditionResult;
@@ -303,7 +323,10 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
       return;
     }
     if (this._config.hasValuesBar) {
-      this._slider.setCallbacks(this._valuesBar!.setMode, this._valuesBar!.setValue);
+      this._slider.setCallbacks(
+        this._valuesBar!.setMode,
+        this._valuesBar!.setValue
+      );
     }
     this._applyCardMod();
   }
@@ -323,26 +346,32 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
       this._hasDeferredEntityUpdate = false;
     }
 
-    const haCard = this.shadowRoot?.querySelector('ha-card');
+    const haCard = this.shadowRoot?.querySelector("ha-card");
     const borderHeight = haCard
       ? parseFloat(getComputedStyle(haCard).borderTopWidth) +
         parseFloat(getComputedStyle(haCard).borderBottomWidth)
       : 0;
-    this.style.setProperty('--ha-card-border-total', `${borderHeight}px`);
+    this.style.setProperty("--ha-card-border-total", `${borderHeight}px`);
 
     if (this._config.isVertical && this._shallForceHeight()) {
-      const vh = this._config.sliderVerticalHeight ?? this._config.sliderVerticalHeightDefault;
-      this.style.setProperty('--flex-slider-height', `${CARD_HEIGHT_BASE + (vh - 1) * (CARD_HEIGHT_BASE + INTER_CARD)}px`);
+      const vh =
+        this._config.sliderVerticalHeight ??
+        this._config.sliderVerticalHeightDefault;
+      this.style.setProperty(
+        "--flex-slider-height",
+        `${CARD_HEIGHT_BASE + (vh - 1) * (CARD_HEIGHT_BASE + INTER_CARD)}px`
+      );
     } else {
-      this.style.removeProperty('--flex-slider-height');
+      this.style.removeProperty("--flex-slider-height");
     }
-
   }
 
   protected override render() {
     const errorMessage = this._error ?? this._runtimeError;
     if (errorMessage) {
-      return html`<ha-card><div class="card-content">${errorMessage}</div></ha-card>`;
+      return html`<ha-card
+        ><div class="card-content">${errorMessage}</div></ha-card
+      >`;
     }
 
     if (!this._config) {
@@ -350,10 +379,13 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
     }
 
     if (!this._config.entitiesExist()) {
-      return html`<ha-card><div class="card-content">Entities not found</div></ha-card>`;
+      return html`<ha-card
+        ><div class="card-content">Entities not found</div></ha-card
+      >`;
     }
 
-    const hasValuesBar = this._config.hasValuesBar || this._config.hasReferenceValuesBar;
+    const hasValuesBar =
+      this._config.hasValuesBar || this._config.hasReferenceValuesBar;
     const hasTitle = this._config.hasTitle;
     const hasBubbles = this._config.hasBubbles;
     const hasReferenceBubble = this._config.hasReferenceBubble;
@@ -361,7 +393,8 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
     const name = this._config.title;
     const isStd = this._config.isStd;
     const isVertical = this._config.isVertical;
-    const adaptiveStateConditionResult = this._getAdaptiveStateConditionResult();
+    const adaptiveStateConditionResult =
+      this._getAdaptiveStateConditionResult();
     const isAdaptiveStateInactive =
       this._config.isAdaptative && adaptiveStateConditionResult === false;
     const isSliderDisabled =
@@ -383,25 +416,35 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
           this._config.referenceEntity.sliderValue,
         ]
       : this._config.entities.map((entity) => entity.sliderValue);
-    const horizontalWidth = isVertical ? "" : `--flex-slider-width: ${this._config.sliderHorizontalWidth}%`;
+    const horizontalWidth = isVertical
+      ? ""
+      : `--flex-slider-width: ${this._config.sliderHorizontalWidth}%`;
     const verticalSliderContainerStyle =
       isVertical && reservesBubbleSpace !== hasTicks
         ? `width: 100%; justify-content: ${
             reservesBubbleSpace
-              ? (this._config.verticalLayout === 'mirrored' ? 'flex-start' : 'flex-end')
-              : (this._config.verticalLayout === 'mirrored' ? 'flex-end' : 'flex-start')
+              ? this._config.verticalLayout === "mirrored"
+                ? "flex-start"
+                : "flex-end"
+              : this._config.verticalLayout === "mirrored"
+                ? "flex-end"
+                : "flex-start"
           };`
         : "";
 
     return html`
       <ha-card aria-disabled=${isSliderDisabled ? "true" : "false"}>
-        ${this._config.isAdaptative
-          ? this._renderAdaptiveStateLed(adaptiveStateConditionResult === true)
-          : nothing}
+        ${
+          this._config.isAdaptative
+            ? this._renderAdaptiveStateLed(
+                adaptiveStateConditionResult === true
+              )
+            : nothing
+        }
         <div class="container ${containerClass}">
           ${hasTitle ? html`<div class="title">${name}</div>` : nothing}
-          <div class="slider-with-values" style="${horizontalWidth}">
-            <div class="slider-container" style="${verticalSliderContainerStyle}">
+          <div class="slider-with-values" style=${horizontalWidth}>
+            <div class="slider-container" style=${verticalSliderContainerStyle}>
               <flex-slider-card-slider
                 .config=${this._config}
                 .values=${values}
@@ -412,13 +455,17 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
                 @user-update-state-changed=${this._handleUserUpdateStateChanged}
               ></flex-slider-card-slider>
             </div>
-            ${hasValuesBar ? html`
-                <flex-slider-card-valuesbar
-                  .config=${this._config}
-                  .values=${values}
-                  .inactive=${isAdaptiveStateInactive}
-                ></flex-slider-card-valuesbar>
-              ` : nothing}
+            ${
+              hasValuesBar
+                ? html`
+                    <flex-slider-card-valuesbar
+                      .config=${this._config}
+                      .values=${values}
+                      .inactive=${isAdaptiveStateInactive}
+                    ></flex-slider-card-valuesbar>
+                  `
+                : nothing
+            }
           </div>
         </div>
       </ha-card>
@@ -429,15 +476,18 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
   /* Private methods                                  */
   /****************************************************/
 
-  private _initPrivateDisplayData(): void {                           //parameters initialized by the constructor or when the card is disconnected
-    this._firstUpdate = true;                                 // flag to indicate if it is the first update of the card
+  private _initPrivateDisplayData(): void {
+    //parameters initialized by the constructor or when the card is disconnected
+    this._firstUpdate = true; // flag to indicate if it is the first update of the card
     this._dashboardType = undefined;
     this._hasDeferredEntityUpdate = false;
     this._runtimeError = undefined;
     this._lastAdaptiveStateConditionResult = undefined;
   }
 
-  private _handleUserUpdateStateChanged(event: CustomEvent<{ isUserUpdating: boolean }>): void {
+  private _handleUserUpdateStateChanged(
+    event: CustomEvent<{ isUserUpdating: boolean }>
+  ): void {
     if (!event.detail.isUserUpdating && this._hasDeferredEntityUpdate) {
       this.requestUpdate();
     }
@@ -458,11 +508,9 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
       return undefined;
     }
 
-    return checkConditionsMet(
-      this._config.adaptiveStateConditions,
-      this.hass,
-      { entity_id: this._config.entities[0]?.entityId },
-    );
+    return checkConditionsMet(this._config.adaptiveStateConditions, this.hass, {
+      entity_id: this._config.entities[0]?.entityId,
+    });
   }
 
   private _getValuesBarSize(): number {
@@ -496,15 +544,12 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
     }
     debuglog(`_shallForceHeight: dashboardType="${this._dashboardType}"`);
     const needsForced =
-      this._config.isVertical && (
-        this._dashboardType === undefined ||  // dashboard type is unknown in masonry editor
-        this._dashboardType === 'masonry' ||
-        ( this._dashboardType === 'sections' && 
-          ( this._config.gridRows === null ||
-            typeof this._config.gridRows === 'string'
-          )
-        )
-      );
+      this._config.isVertical &&
+      (this._dashboardType === undefined || // dashboard type is unknown in masonry editor
+        this._dashboardType === "masonry" ||
+        (this._dashboardType === "sections" &&
+          (this._config.gridRows === null ||
+            typeof this._config.gridRows === "string")));
     return needsForced;
   }
 
@@ -523,5 +568,4 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
     }
     return "Unknown error " + String(error);
   }
-
 }

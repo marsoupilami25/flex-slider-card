@@ -9,7 +9,8 @@ import { COVER, FakeHomeAssistant, REF, TEST1, TEST2 } from "../fakes";
 
 const { hass } = new FakeHomeAssistant(); // TEST1: 19.0, TEST2: 23.0, REF: 21.0, COVER: open, 60
 
-const met = (condition: object, context = {}): boolean => checkConditionsMet([condition as Condition], hass, context);
+const met = (condition: object, context = {}): boolean =>
+  checkConditionsMet([condition as Condition], hass, context);
 
 const yes = { condition: "state", entity: REF, state: "21.0" };
 const no = { condition: "state", entity: REF, state: "0" };
@@ -28,9 +29,21 @@ describe("state", () => {
     ["state of the same entity", { state: REF }, true],
     ["one of several entities", { state: [TEST1, REF] }, true],
     ["missing entity", { entity: "input_number.none", state: "21.0" }, false],
-    ["missing entity, unknown", { entity: "input_number.none", state: "unknown" }, true],
-    ["attribute, compared as text", { entity: COVER, attribute: "current_position", state: "60" }, true],
-    ["missing attribute, unknown", { entity: COVER, attribute: "none", state: "unknown" }, true],
+    [
+      "missing entity, unknown",
+      { entity: "input_number.none", state: "unknown" },
+      true,
+    ],
+    [
+      "attribute, compared as text",
+      { entity: COVER, attribute: "current_position", state: "60" },
+      true,
+    ],
+    [
+      "missing attribute, unknown",
+      { entity: COVER, attribute: "none", state: "unknown" },
+      true,
+    ],
   ])("%s", (_name, options, expected) => {
     expect(met({ condition: "state", entity: REF, ...options })).toBe(expected);
   });
@@ -41,7 +54,9 @@ describe("state", () => {
   });
 
   it("uses the entity of the context when it has none", () => {
-    expect(met({ condition: "state", state: "19.0" }, { entity_id: TEST1 })).toBe(true);
+    expect(
+      met({ condition: "state", state: "19.0" }, { entity_id: TEST1 })
+    ).toBe(true);
     expect(met({ condition: "state", state: "19.0" })).toBe(false);
   });
 });
@@ -58,15 +73,23 @@ describe("numeric_state", () => {
     ["limit from entities", { above: TEST1, below: TEST2 }, true],
     ["limit from an entity, not met", { above: TEST2 }, false],
     ["a limit that is no number is ignored", { above: "abc" }, true],
-    ["attribute", { entity: COVER, attribute: "current_position", above: 50 }, true],
+    [
+      "attribute",
+      { entity: COVER, attribute: "current_position", above: 50 },
+      true,
+    ],
     ["state that is no number", { entity: COVER, above: 0 }, false],
     ["missing entity", { entity: "input_number.none", above: 0 }, false],
   ])("%s", (_name, options, expected) => {
-    expect(met({ condition: "numeric_state", entity: REF, ...options })).toBe(expected);
+    expect(met({ condition: "numeric_state", entity: REF, ...options })).toBe(
+      expected
+    );
   });
 
   it("uses the entity of the context when it has none", () => {
-    expect(met({ condition: "numeric_state", below: 20 }, { entity_id: TEST1 })).toBe(true);
+    expect(
+      met({ condition: "numeric_state", below: 20 }, { entity_id: TEST1 })
+    ).toBe(true);
   });
 });
 
@@ -79,14 +102,20 @@ describe("view_columns", () => {
     [2, { min: 1, max: 3 }, true],
     [undefined, { min: 5 }, true],
   ])("%s columns, %o", (max_columns, options, expected) => {
-    expect(met({ condition: "view_columns", ...options }, { max_columns })).toBe(expected);
+    expect(
+      met({ condition: "view_columns", ...options }, { max_columns })
+    ).toBe(expected);
   });
 });
 
 describe("screen", () => {
   it.each([true, false])("follows the media query: %s", (matches) => {
-    const matchMedia = vi.spyOn(window, "matchMedia").mockReturnValue({ matches } as MediaQueryList);
-    expect(met({ condition: "screen", media_query: "(min-width: 768px)" })).toBe(matches);
+    const matchMedia = vi
+      .spyOn(window, "matchMedia")
+      .mockReturnValue({ matches } as MediaQueryList);
+    expect(
+      met({ condition: "screen", media_query: "(min-width: 768px)" })
+    ).toBe(matches);
     expect(matchMedia).toHaveBeenCalledWith("(min-width: 768px)");
   });
 
@@ -118,7 +147,13 @@ describe("and, or, not", () => {
   it("can be nested, and keeps the context", () => {
     const nested = {
       condition: "and",
-      conditions: [{ condition: "or", conditions: [no, { condition: "numeric_state", above: 18 }] }, yes],
+      conditions: [
+        {
+          condition: "or",
+          conditions: [no, { condition: "numeric_state", above: 18 }],
+        },
+        yes,
+      ],
     };
     expect(met(nested, { entity_id: TEST1 })).toBe(true);
     expect(met(nested, { entity_id: "input_number.none" })).toBe(false);
@@ -126,14 +161,16 @@ describe("and, or, not", () => {
 });
 
 it("needs all the conditions of the list", () => {
-  const list = (...conditions: object[]) => checkConditionsMet(conditions as Condition[], hass, {});
+  const list = (...conditions: object[]) =>
+    checkConditionsMet(conditions as Condition[], hass, {});
   expect(list()).toBe(true);
   expect(list(yes, yes)).toBe(true);
   expect(list(yes, no)).toBe(false);
 });
 
 describe("validation", () => {
-  const valid = (condition: object): boolean => validateConditionalConfig([condition as Condition]);
+  const valid = (condition: object): boolean =>
+    validateConditionalConfig([condition as Condition]);
 
   it.each<object>([
     { condition: "state", state: "on" },
@@ -177,6 +214,8 @@ describe("validation", () => {
   });
 
   it("refuses the list for one wrong condition", () => {
-    expect(validateConditionalConfig([yes, { condition: "state" }] as Condition[])).toBe(false);
+    expect(
+      validateConditionalConfig([yes, { condition: "state" }] as Condition[])
+    ).toBe(false);
   });
 });

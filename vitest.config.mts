@@ -1,6 +1,7 @@
 // The automatic tests of the card (tests/README.md):
 // - component: the card in Chromium, used as a user does;
 // - unit: the logic, in happy-dom (no browser);
+// - lint: ESLint, Prettier and the types, with the commands of package.json;
 // - visual: images of the views, in the Chromium of a Docker image.
 
 import { resolve } from "node:path";
@@ -47,6 +48,15 @@ export default mergeConfig(
         {
           extends: true,
           test: {
+            name: "lint",
+            dir: "tests/lint",
+            environment: "node",
+            testTimeout: 60_000,
+          },
+        },
+        {
+          extends: true,
+          test: {
             name: "visual",
             dir: "tests/visual",
             globalSetup: "tests/visual/browser.mts",
@@ -67,9 +77,14 @@ export default mergeConfig(
                 toMatchScreenshot: {
                   // Always the same browser: a small change of color is a difference too
                   comparatorName: "pixelmatch",
-                  comparatorOptions: { threshold: 0.02, allowedMismatchedPixels: 0 },
-                  resolveScreenshotPath: ({ arg, ext, root }) => resolve(root, "tests/visual/references", `${arg}${ext}`),
-                  resolveDiffPath: ({ arg, ext, root }) => resolve(root, "tests/visual/differences", `${arg}${ext}`),
+                  comparatorOptions: {
+                    threshold: 0.02,
+                    allowedMismatchedPixels: 0,
+                  },
+                  resolveScreenshotPath: ({ arg, ext, root }) =>
+                    resolve(root, "tests/visual/references", `${arg}${ext}`),
+                  resolveDiffPath: ({ arg, ext, root }) =>
+                    resolve(root, "tests/visual/differences", `${arg}${ext}`),
                 },
               },
             },
@@ -77,5 +92,5 @@ export default mergeConfig(
         },
       ],
     },
-  }),
+  })
 );

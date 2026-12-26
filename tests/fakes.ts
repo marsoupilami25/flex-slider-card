@@ -29,7 +29,10 @@ interface State {
 
 const time = { has_date: false, has_time: true };
 
-const INITIAL: Record<string, [state: string, attributes?: Record<string, unknown>]> = {
+const INITIAL: Record<
+  string,
+  [state: string, attributes?: Record<string, unknown>]
+> = {
   [TEST1]: ["19.0"],
   [TEST2]: ["23.0"],
   [TEST3]: ["26.0"],
@@ -72,7 +75,11 @@ export class FakeHomeAssistant {
   }
 
   /** Change an entity, or create it. */
-  public set(id: string, state: string | number, attributes?: Record<string, unknown>): void {
+  public set(
+    id: string,
+    state: string | number,
+    attributes?: Record<string, unknown>
+  ): void {
     this._states = {
       ...this._states,
       [id]: {
@@ -96,7 +103,11 @@ export class FakeHomeAssistant {
       callService: this._callService,
       localize: () => "",
       language: "en",
-      locale: { language: "en", number_format: "language", time_format: "language" },
+      locale: {
+        language: "en",
+        number_format: "language",
+        time_format: "language",
+      },
       config: { time_zone: "Europe/Paris" },
     } as unknown as HomeAssistant;
     this.onChange?.(this._hass);
@@ -106,7 +117,7 @@ export class FakeHomeAssistant {
     domain: string,
     service: string,
     data: Record<string, unknown> = {},
-    target: { entity_id?: string } = {},
+    target: { entity_id?: string } = {}
   ): Promise<void> => {
     if (this.failure !== undefined) {
       throw this.failure;

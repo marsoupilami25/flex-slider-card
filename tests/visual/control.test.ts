@@ -15,7 +15,7 @@ const card = (): HTMLElement =>
       entities: [{ entity: TEST1 }, { entity: TEST2 }],
       valuesbaractive: true,
     },
-    { width: 300 },
+    { width: 300 }
   ).root;
 
 // With --update, a wrong image would replace the reference
@@ -29,7 +29,8 @@ it.skipIf(updating).each<[string, (root: HTMLElement) => void]>([
   [
     "a card moved by 3 pixels",
     (root) => {
-      (root.firstElementChild as HTMLElement).style.transform = "translateX(3px)";
+      (root.firstElementChild as HTMLElement).style.transform =
+        "translateX(3px)";
     },
   ],
   [
@@ -43,6 +44,6 @@ it.skipIf(updating).each<[string, (root: HTMLElement) => void]>([
   mistake(root);
   // The reason counts: there is a reference, of the same size, and pixels differ
   await expect(expect(root).toMatchScreenshot("control")).rejects.toThrow(
-    /does not match the stored reference[^]*\d+ pixels .* differ/,
+    /does not match the stored reference[^]*\d+ pixels .* differ/
   );
 });

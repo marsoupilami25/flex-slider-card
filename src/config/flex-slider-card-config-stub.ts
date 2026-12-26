@@ -1,4 +1,4 @@
-import { FlexSliderCardConfig } from "./flex-slider-card-config-type";
+import type { FlexSliderCardConfig } from "./flex-slider-card-config-type";
 
 export const flexSliderCardConfigStub: FlexSliderCardConfig = {
   type: "custom:flex-slider-card",
@@ -6,12 +6,10 @@ export const flexSliderCardConfigStub: FlexSliderCardConfig = {
   format: "std",
   valuesbaractive: true,
   valuesbar: {
-    digits: "auto"
+    digits: "auto",
   },
   min: 0,
   max: 100,
   step: 1,
-  entities: [
-    { entity: "", text: "" },
-  ],
+  entities: [{ entity: "", text: "" }],
 };

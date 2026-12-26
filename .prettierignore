@@ -1,0 +1,15 @@
+# Only the code is formatted
+*
+!*/
+!*.ts
+!*.mts
+!*.js
+!*.mjs
+
+# Copied from the Home Assistant frontend
+src/frontend/
+# Mistakes made on purpose, for the control test of the lint
+tests/lint/mistakes.ts
+dist/
+coverage/
+.vitest/

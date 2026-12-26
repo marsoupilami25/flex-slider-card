@@ -16,7 +16,7 @@ export const flexSliderCardConfigLabels: Record<string, string> = {
   max: "Max (Number/Cover only)",
   step: "Step (Number/Cover only)",
   handlesbehavior: "Handle behavior",
-  unit: "Unit", 
+  unit: "Unit",
   valuesbar: "Show values bar",
   valuesbartextlarge: "Values bar large text",
   showtext: "Show text",
