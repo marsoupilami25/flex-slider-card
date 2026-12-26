@@ -1,0 +1,72 @@
+type: sections
+max_columns: 4
+title: shutter
+path: shutter
+sections:
+  - type: grid
+    cards:
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          A **cover** entity (VoletTest), next to enhanced-shutter-card, which must be installed. At the start, the shutter is open at 60 %.
+
+          ### Names
+
+          | Label | Meaning |
+          |:--|:--|
+          | **My First Enhanced Shutter Card** | the shutter, with its up and down buttons |
+          | **VoletTest** | position, then state, of the cover |
+          | **Flex Slider** | slider from 90 (left) to 10 (right), with values bar, bubble and ticks |
+
+          ### Expected
+
+          - The four cards follow the same entity.
+          - **Flex Slider** is reversed: 90 is on the left, and the filled part goes from there to the handle.
+          - Move the handle: the shutter and the position follow. The shutter of this test moves at once, without *Opening* or *Closing*.
+          - Up button: position 100, *Open*. Down button: position 0, *Closed*. The slider stops at 90 or 10: the bubble shows this limit, the values bar the real position.
+          - The up button is hidden at 100, the down button at 0.
+  - type: grid
+    cards:
+      - type: custom:enhanced-shutter-card
+        entities:
+          - entity: cover.volettest
+            name: My First Enhanced Shutter Card
+            top_offset_pct: 13
+            button_up_hide_states:
+              - open
+              - opening
+              - closing
+            button_stop_hide_states:
+              - open
+              - closed
+              - partial_open
+            button_down_hide_states:
+              - closed
+              - opening
+              - closing
+      - type: entity
+        entity: cover.volettest
+        attribute: current_position
+      - type: entity
+        entity: cover.volettest
+      - type: custom:flex-slider-card
+        name: Flex Slider
+        format: std
+        valuesbaractive: true
+        valuesbar:
+          digits: auto
+        step: 1
+        entities:
+          - entity: cover.volettest
+            text: ""
+            connectprevious: false
+        orientation: horizontal
+        direction: rtl
+        connectend: true
+        max: 90
+        min: 10
+        bubblesactive: true
+        referenceactive: false
+        ticksactive: true

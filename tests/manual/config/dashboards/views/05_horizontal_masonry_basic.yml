@@ -1,0 +1,211 @@
+type: masonry
+path: horizontal-masonry-basic
+cards:
+  - type: vertical-stack
+    cards:
+      - type: entities
+        entities:
+          - input_number.inputnumbertest1
+          - input_number.inputnumbertest2
+          - input_number.inputnumbertest3
+          - input_number.inputnumbertest4
+          - input_number.inputnumbertestref
+        show_header_toggle: true
+        state_color: false
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          Plain horizontal slider in a *masonry* view: 1 to 4 handles, with and without title and values bar.
+
+          At the start, the handles Test1 to Test4 are at 19, 23, 26 and 29, and the reference (TestRef) at 21.
+
+          ### Names
+
+          A heading describes the cards below it.
+
+          | Label | Meaning |
+          |:--|:--|
+          | **Std / Cmp** | standard / compact format |
+          | **no tit.** | no title: the heading above gives the labels |
+          | **VB** | values bar: the value of each handle, under the slider |
+          | **Ref** | reference: a grey mark that cannot be moved |
+          | **RefVB2** | values bar with the reference, in large text |
+          | **RTL** | right to left |
+
+          ### Expected
+
+          - **Std** cards go from 18 to 30 by steps of 0.5, **Cmp** cards from 10 to 40 by steps of 1: the handles are not at the same place.
+          - The filled part goes from the first handle to the last one. With a single handle, it starts at the beginning of the slider.
+          - **Std**, without other label: only the slider. Its texts *Inf* and *Sup* are set, but they need the values bar.
+          - **VB**: one value per handle, in the same order.
+          - **RefVB2**: *Ref: 21.0C* centered, in large text, instead of the values of the handles. **Cmp** shows it with 2 decimals.
+          - **RTL**: the lowest value is on the right.
+          - Move a handle, then release it: its entity takes the value, and the other cards follow.
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std
+    valuesbaractive: false
+    valuesbar:
+      unit: °C
+      mintext: Inf
+      maxtext: Sup
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std | Ref
+    referenceactive: true
+    reference:
+      entity: input_number.inputnumbertestref
+      text: Ref
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std | RefVB2
+    referenceactive: true
+    reference:
+      entity: input_number.inputnumbertestref
+      text: Ref
+      valuesbar: true
+      valuesbartextlarge: true
+      unit: C
+    valuesbar:
+      digits: manual
+      nbdigits: 1
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std | VB
+    valuesbaractive: true
+    valuesbar:
+      unit: °C
+      mintext: Inf
+      maxtext: Sup
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Std | no tit.
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 18
+        max: 30
+        step: 0.5
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Std | no tit. | VB
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        min: 18
+        max: 30
+        step: 0.5
+        valuesbaractive: true
+        valuesbar:
+          unit: °C
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+    min: 10
+    max: 40
+    step: 1
+    name: Cmp
+    format: compact
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 10
+    max: 40
+    step: 1
+    name: Cmp | VB | RTL
+    format: compact
+    valuesbaractive: true
+    valuesbar:
+      unit: °C
+      mintext: Min
+      maxtext: Max
+    direction: rtl
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 10
+    max: 40
+    step: 1
+    name: Cmp | RefVB2
+    format: compact
+    referenceactive: true
+    reference:
+      entity: input_number.inputnumbertestref
+      text: Ref
+      valuesbar: true
+      valuesbartextlarge: true
+      unit: C
+    valuesbar:
+      digits: manual
+      nbdigits: 2
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit.
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 10
+        max: 40
+        step: 1
+        format: compact
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit. | VB
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        min: 10
+        max: 40
+        step: 1
+        format: compact
+        valuesbaractive: true
+        valuesbar:
+          unit: "%"
+theme: Caule Light Orange
+title: Basic

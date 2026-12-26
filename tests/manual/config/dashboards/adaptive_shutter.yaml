@@ -1,0 +1,4 @@
+title: 5. Adaptive state and shutter
+views:
+  - !include views/23_adaptive_state.yml
+  - !include views/30_shutter.yml

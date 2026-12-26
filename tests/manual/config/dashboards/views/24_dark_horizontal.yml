@@ -1,0 +1,170 @@
+type: sections
+path: dark-horizontal
+max_columns: 4
+title: Horizontal
+theme: Caule Dark Orange
+sections:
+  - type: grid
+    cards:
+      - type: entities
+        entities:
+          - input_number.inputnumbertest1
+          - input_number.inputnumbertest2
+          - input_number.inputnumbertest3
+          - input_number.inputnumbertest4
+          - input_number.inputnumbertestref
+        show_header_toggle: true
+        state_color: false
+        grid_options:
+          columns: full
+          rows: auto
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          Every element of the horizontal card on a **dark theme** (Caule Dark Orange).
+
+          At the start, the handles Test1 to Test4 are at 19, 23, 26 and 29, and the reference (TestRef) at 21.
+
+          ### Names
+
+          A heading describes the cards below it.
+
+          | Label | Meaning |
+          |:--|:--|
+          | **Std / Cmp** | standard / compact format |
+          | **RefVB** | values bar with the reference, instead of the handles |
+          | **Bul** | bubbles: the value next to each handle |
+          | **Ref tip** | bubble of the reference |
+          | **VB** | values bar: the value of each handle, under the slider |
+          | **Bul+Tk** | bubbles and ticks |
+          | **Ref** | reference: a grey mark that cannot be moved |
+          | **6/2** | ticks: number of labels / small ticks between two labels |
+
+          ### Expected
+
+          - The title, the values and the labels are readable on the dark background. The small ticks are discreet.
+          - The empty part of the slider can be told from the card, and the card from the page.
+          - The filled part, the border of the bubbles and the large ticks have the orange color of the theme.
+          - The reference (grey mark, bubble and **RefVB**) is discreet, but visible.
+          - Move a handle, then release it: its entity takes the value, and the other cards follow.
+  - type: grid
+    cards:
+      - type: heading
+        heading: Std
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        name: RefVB
+        referenceactive: true
+        reference:
+          entity: input_number.inputnumbertestref
+          text: Ref
+          valuesbar: true
+          unit: °C
+        grid_options:
+          columns: 12
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 18
+        max: 30
+        step: 0.5
+        name: Bul | Ref tip
+        bubblesactive: true
+        referenceactive: true
+        reference:
+          entity: input_number.inputnumbertestref
+          text: Ref
+          bubble: true
+        grid_options:
+          columns: 12
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        name: VB | Bul+Tk | Ref | 6/2
+        valuesbaractive: true
+        bubblesactive: true
+        ticksactive: true
+        ticks:
+          majorticks: 6
+          minorticks: 2
+        referenceactive: true
+        reference:
+          entity: input_number.inputnumbertestref
+          text: Ref
+        grid_options:
+          columns: 12
+  - type: grid
+    cards:
+      - type: heading
+        heading: Cmp
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        name: RefVB
+        format: compact
+        referenceactive: true
+        reference:
+          entity: input_number.inputnumbertestref
+          text: Ref
+          valuesbar: true
+          unit: °C
+        grid_options:
+          columns: 12
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 18
+        max: 30
+        step: 0.5
+        name: Bul | Ref tip
+        format: compact
+        bubblesactive: true
+        referenceactive: true
+        reference:
+          entity: input_number.inputnumbertestref
+          text: Ref
+          bubble: true
+        grid_options:
+          columns: 12
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        name: VB | Bul+Tk | Ref | 6/2
+        format: compact
+        valuesbaractive: true
+        bubblesactive: true
+        ticksactive: true
+        ticks:
+          majorticks: 6
+          minorticks: 2
+        referenceactive: true
+        reference:
+          entity: input_number.inputnumbertestref
+          text: Ref
+        grid_options:
+          columns: 12
