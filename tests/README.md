@@ -4,6 +4,7 @@
 |---|---|---|
 | `component/` | the card in Chromium, used with a real mouse | `npm run test:component` |
 | `unit/` | the logic, without browser | `npm run test:unit` |
+| `visual/` | an image of each view, compared with its reference | `npm run test:visual` |
 | [manual/](manual/README.md) | views checked by eye in a test Home Assistant | [manual/README.md](manual/README.md) |
 
 They all use the same views, `manual/config/dashboards/views/`, or the same
@@ -21,11 +22,11 @@ On a new Linux, add `--with-deps` to install the system libraries too.
 
 | Command | What it does |
 |---|---|
-| `npm test` | runs both groups |
+| `npm test` | runs `component` and `unit` |
 | `npm run test:coverage` | the same, and shows the code that no test reaches (details in `coverage/index.html`) |
 | `npm run typecheck` | checks the types of the card and of the tests |
 
-In VS Code, the **Testing** tab shows both groups, with the extension
+In VS Code, the **Testing** tab shows the three groups, with the extension
 [Vitest](https://marketplace.visualstudio.com/items?itemName=vitest.explorer).
 
 No Home Assistant is needed: [fakes.ts](fakes.ts) replaces it. It records the
@@ -48,6 +49,31 @@ services that the card calls, and changes the entities as Home Assistant does.
 
 They add the cases that are too many for the component tests: conditions, hours
 and time zones, limits and errors of the configuration, old options.
+
+### Visual tests
+
+They need [Docker](https://docs.docker.com/get-docker/): the browser is the
+Chromium of the official image of Playwright (about 2 GB, downloaded once), so
+that the fonts are the same on every computer. The tests start and stop it. To
+keep it between two runs: `scripts/visual-browser.sh start`, then `stop`.
+
+- `visual/references/`: the expected images, one per view of `manual/`.
+- `visual/differences/`: after a failure, the image obtained (`-actual`) and the
+  pixels that differ (`-diff`).
+
+After a wanted change of the display, make the references again, **look at them**,
+and commit them with the change:
+
+```bash
+npm run test:visual:update
+```
+
+A new version of Playwright changes the browser: make the references again too.
+
+The images show the headings and the cards of this project only, in columns of
+400 px, with the colors of the theme of the view. The elements of Home Assistant
+and card-mod are replaced by simple ones: check the result in a real Home
+Assistant with the [manual tests](manual/README.md).
 
 ### Control tests
 

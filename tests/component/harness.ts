@@ -19,12 +19,19 @@ declare module "vitest/browser" {
 /* Elements of Home Assistant                       */
 /****************************************************/
 
+/** With the style of the real one (Home Assistant 2026.11). */
 class StandInCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" }).innerHTML = `<style>
         :host { display: block; box-sizing: border-box; position: relative;
-          border: 1px solid #e0e0e0; border-radius: 12px; }
+          background: var(--ha-card-background, var(--card-background-color, white));
+          backdrop-filter: var(--ha-card-backdrop-filter, none);
+          box-shadow: var(--ha-card-box-shadow, none);
+          border: var(--ha-card-border-width, 1px) solid
+            var(--ha-card-border-color, var(--divider-color, #e0e0e0));
+          border-radius: var(--ha-card-border-radius, 12px);
+          color: var(--primary-text-color); }
       </style><slot></slot>`;
   }
 }

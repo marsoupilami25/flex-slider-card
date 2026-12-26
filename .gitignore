@@ -3,5 +3,6 @@ dist/
 .vscode/settings.json
 node_modules/
 coverage/
-.vitest-attachments/
+.vitest/
 __screenshots__/
+tests/visual/differences/
