@@ -1,33 +1,30 @@
+## Related issue
+
+<!-- Every pull request comes from an open issue (CONTRIBUTING.md). -->
+
+Fixes #
+
 ## Description
 
-<!--- Describe your changes in detail -->
+<!-- What changes, and why. A screenshot helps when the display changes. -->
 
-## Related Issue
+## How it was tested
 
-<!--- This project only accepts pull requests related to open issues -->
-<!--- If suggesting a new feature or change, please discuss it in an issue first -->
-<!--- If fixing a bug, there should be an issue describing it with steps to reproduce -->
-<!--- Please link to the issue here -->
+- [ ] Component and unit tests (`npm test`), with a test for the change
+- [ ] Visual tests (`npm run test:visual`); new reference images looked at
+- [ ] Types, lint and format (`npm run typecheck`, `npm run lint`)
+- [ ] By eye in a Home Assistant (`tests/manual`)
+- [ ] README updated, if an option changes
 
-This PR fixes or closes issue: fixes #
+<!-- Say what else you checked by hand, and on which Home Assistant. -->
 
-## Motivation and Context
+## Type of change
 
-<!--- Why is this change required? What problem does it solve? -->
+<!-- Exactly one. The pull request gets the matching label; the maintainer sets
+it if you cannot. -->
 
-## How Has This Been Tested
-
-<!--- Please describe in detail how you tested your changes. -->
-<!--- Include details of your testing environment, and the tests you ran to -->
-<!--- see how your change affects other areas of the code, etc. -->
-
-## Types of changes
-
-<!--- What types of changes does your code introduce? Put an `x` in all the boxes that apply: -->
-
--   [ ] 🐛 Bug fix (non-breaking change which fixes an issue)
--   [ ] 🚀 New feature (non-breaking change which adds functionality)
--   [ ] 🌎 Translation (addition or update a translation)
--   [ ] ⚙️ Tech (code style improvement, performance improvement or dependencies bump)
--   [ ] 📚 Documentation (fix or addition in the documentation)
--   [ ] ⚠️ Breaking change (fix or feature that would cause existing functionality to change)
+- [ ] 🐛 `bug`: fixes an issue, without breaking anything
+- [ ] 🚀 `enhancement`: adds or improves a feature or a translation, without breaking anything
+- [ ] 📚 `documentation`: documentation only
+- [ ] ⚙️ `tech`: refactoring, dependencies, CI, tests
+- [ ] ⚠️ `breaking-change`: existing behavior or configuration changes

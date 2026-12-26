@@ -280,7 +280,14 @@ If the card does not appear in Home Assistant:
 
 ## Contributing
 
-Issues and pull requests are welcome.
+- **A question**, or an idea to talk over:
+  [Discussions](https://github.com/marsoupilami25/flex-slider-card/discussions).
+- **A bug** or **a feature request**:
+  [an issue](https://github.com/marsoupilami25/flex-slider-card/issues/new/choose).
+- **A security vulnerability**: privately, see
+  [SECURITY.md](https://github.com/marsoupilami25/flex-slider-card/blob/main/SECURITY.md).
+- **A contribution**: welcome! The workflow is in
+  [CONTRIBUTING.md](https://github.com/marsoupilami25/flex-slider-card/blob/main/CONTRIBUTING.md).
 
 ## Examples
 
