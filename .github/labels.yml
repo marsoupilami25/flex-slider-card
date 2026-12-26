@@ -1,8 +1,8 @@
 # The labels of the repository (CONTRIBUTING.md). Synchronized by
 # .github/workflows/labels.yml: a label missing here is deleted.
 
-# Type: exactly one on a pull request; it gives the section of the release
-# notes (.github/release.yml)
+# Type: exactly one on a pull request (.github/workflows/pr.yml); it gives the
+# section of the release notes (.github/release.yml)
 - name: bug
   color: "d73a4a"
   description: Something does not work as described

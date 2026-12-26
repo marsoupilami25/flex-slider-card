@@ -30,6 +30,10 @@ On a new Linux, add `--with-deps` to install the system libraries too.
 In VS Code, the **Testing** tab shows the four groups, with the extension
 [Vitest](https://marketplace.visualstudio.com/items?itemName=vitest.explorer).
 
+GitHub runs them on each pull request ([tests.yml](../.github/workflows/tests.yml)).
+When the visual tests fail there, the images that differ are in the page of the
+run, section *Artifacts*.
+
 No Home Assistant is needed: [fakes.ts](fakes.ts) replaces it. It records the
 services that the card calls, and changes the entities as Home Assistant does.
 

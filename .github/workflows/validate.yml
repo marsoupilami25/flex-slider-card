@@ -1,0 +1,50 @@
+name: Validate
+
+# What Home Assistant and HACS say of the repository, also each week: they
+# change without us.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run of the previous one
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # HACS accepts the card
+  hacs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hacs/action@22.5.0
+        with:
+          category: plugin
+
+  # The latest Home Assistant accepts the configuration of the manual tests:
+  # entities, themes, list of dashboards (not the content of the views)
+  ha-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: frenck/action-home-assistant@v1
+        with:
+          path: tests/manual/config
+          version: stable
+      # The action accepts a wrong entity or theme: for Home Assistant, it is only
+      # a warning. Here, it is an error.
+      - name: No warning either
+        run: |
+          docker run --rm --entrypoint "" -v "$PWD/tests/manual/config:/config" \
+            ghcr.io/home-assistant/home-assistant:stable \
+            python -m homeassistant --config /config --script check_config --fail-on-warnings
