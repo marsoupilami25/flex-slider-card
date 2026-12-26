@@ -1,42 +1,14 @@
 // Every card of the views of the manual tests renders, and shows what its
 // configuration asks for.
 
-import { parse } from "yaml";
-import { all, createCard, see, settle, type Config } from "./harness";
+import { all, createCard, see, settle } from "./harness";
 import { FakeHomeAssistant } from "../fakes";
-
-interface Item {
-  type?: string;
-  cards?: Item[];
-  sections?: Item[];
-}
-
-const files = import.meta.glob<string>("../manual/config/dashboards/views/*.yml", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+import { views } from "../views";
 
 const dashboards = import.meta.glob<string>("../manual/config/dashboards/*.yaml", {
   query: "?raw",
   import: "default",
   eager: true,
-});
-
-function cardsOf(item: Item): Config[] {
-  if (item.type === "custom:flex-slider-card") {
-    return [item as Config];
-  }
-  return [...(item.sections ?? []), ...(item.cards ?? [])].flatMap(cardsOf);
-}
-
-const views = Object.entries(files).map(([path, content]) => {
-  const view = parse(content) as Item;
-  return {
-    name: path.split("/").at(-1)!,
-    kind: view.type === "sections" ? ("sections" as const) : ("masonry" as const),
-    cards: cardsOf(view),
-  };
 });
 
 it("finds the views of the dashboards", () => {
