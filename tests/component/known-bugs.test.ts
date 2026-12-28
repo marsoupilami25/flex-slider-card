@@ -4,7 +4,6 @@
 
 import {
   createCard,
-  drag,
   grab,
   mountCard,
   moveTo,
@@ -98,34 +97,6 @@ knownBug(
       got: see.message(card),
       expected: undefined,
       today: "Entities not found",
-    };
-  }
-);
-
-knownBug("the value of an unknown entity is NaN", async () => {
-  const { card, ha } = await mountCard(two);
-  ha.set(TEST1, "unknown");
-  await settle(card);
-  return {
-    got: see.valuesBar(card),
-    expected: ["N/A", "23"],
-    today: ["NaN", "23"],
-  };
-});
-
-knownBug(
-  "an unknown entity gets a value when another handle moves",
-  async () => {
-    const { card, ha } = await mountCard(two);
-    ha.set(TEST1, "unknown");
-    await drag(card, 1, 30);
-    return {
-      got: ha.calls.map((call) => [call.entity, call.data.value]),
-      expected: [[TEST2, 30]],
-      today: [
-        [TEST1, 19],
-        [TEST2, 30],
-      ],
     };
   }
 );

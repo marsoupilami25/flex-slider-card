@@ -13,4 +13,7 @@ export const PRESS_CONFIRM_DELAY_MS = 180;
 
 /** The state that Home Assistant gives to an entity that it cannot read. */
 export const UNAVAILABLE_STATE = "unavailable";
-export const UNAVAILABLE_TEXT = "N/A";
+/** The state of an entity that is there, but has no value yet. */
+export const UNKNOWN_STATE = "unknown";
+/** Shown in place of the value, in both cases. */
+export const NO_VALUE_TEXT = "N/A";

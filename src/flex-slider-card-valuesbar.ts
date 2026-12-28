@@ -12,8 +12,13 @@ export type FlexSliderCardValuesBarSetModeCallback = (
   mode: FlexSliderCardValuesBarMode,
   handle?: number
 ) => void;
+/**
+ * `values`: during a move, undefined for the handles that did not move.
+ * `isPlaced`: whether the handle that the user moves is at a place where it may stay.
+ */
 export type FlexSliderCardValuesBarSetValueCallback = (
-  values: number[]
+  values: (number | undefined)[],
+  isPlaced?: boolean
 ) => void;
 
 @customElement("flex-slider-card-valuesbar")
@@ -32,7 +37,8 @@ export class FlexSliderCardValuesBar extends LitElement {
   private _mode: FlexSliderCardValuesBarMode =
     FlexSliderCardValuesBarMode.DEFAULT; // mode of the values bar, either "default" or "userupdate"
   private _handle: number | null = null; // index of the handle currently being updated by the user, null if no handle is being updated
-  private _userModifiedValue: number | null = null; // value currently being updated by the user, null if no value is being updated
+  private _movedValues: (number | undefined)[] = []; // values of the handles that the user moves or pushes
+  private _isPlaced = true; // false when the user moves a handle where it may not stay
 
   static override styles = css`
     * {
@@ -144,18 +150,20 @@ export class FlexSliderCardValuesBar extends LitElement {
     }
     if (mode === FlexSliderCardValuesBarMode.DEFAULT) {
       this._handle = null;
-      this._userModifiedValue = null;
+      this._movedValues = [];
     }
     this.requestUpdate();
   };
 
-  public setValue: FlexSliderCardValuesBarSetValueCallback = (values) => {
+  public setValue: FlexSliderCardValuesBarSetValueCallback = (
+    values,
+    isPlaced = true
+  ) => {
     if (this._mode !== FlexSliderCardValuesBarMode.USERUPDATE) {
       return;
     }
-    if (this._handle != null) {
-      this._userModifiedValue = values[this._handle];
-    }
+    this._isPlaced = isPlaced;
+    this._movedValues = values;
     this.requestUpdate();
   };
 
@@ -170,11 +178,15 @@ export class FlexSliderCardValuesBar extends LitElement {
     );
   }
   private _getValueClass(handle: number): string {
-    // As shown: with the value being changed by the user
-    const values = this.values.map((value, index) =>
-      this._isEditing(index) ? (this._userModifiedValue ?? value) : value
+    // As shown: with the values being changed by the user
+    const values = this.values.map(
+      (value, index) => this._movedValues[index] ?? value
     );
-    if (this.config?.hasWarning(handle, values)) {
+    const isChosenByUser =
+      this._isEditing(handle) &&
+      this._movedValues[handle] !== undefined &&
+      this._isPlaced;
+    if (this.config?.hasWarning(handle, values, isChosenByUser)) {
       return "warning";
     }
     return this._isEditing(handle) ? "editing" : "";
@@ -184,23 +196,13 @@ export class FlexSliderCardValuesBar extends LitElement {
       throw new Error("Config not initialized");
     }
 
-    if (
-      this._mode === FlexSliderCardValuesBarMode.USERUPDATE &&
-      this._userModifiedValue != null &&
-      this._handle === handle
-    ) {
-      return this.config.entities[handle].toText(
-        this._userModifiedValue,
-        this.config.nbdigitsValuesBar,
-        this.config.unitValuesBar,
-        this.config.showTextValuesBar
-      );
-    }
+    const movedValue = this._movedValues[handle];
     return this.config.entities[handle].toText(
-      this.values[handle],
+      movedValue ?? this.values[handle],
       this.config.nbdigitsValuesBar,
       this.config.unitValuesBar,
-      this.config.showTextValuesBar
+      this.config.showTextValuesBar,
+      this._isEditing(handle) && movedValue !== undefined
     );
   }
 

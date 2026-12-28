@@ -56,6 +56,10 @@ export class FlexSliderCardSlider extends LitElement {
 
   private _slider!: NoUiSliderAPI; // reference to the noUiSlider instance
   private _userIsUpdating = false; // true when user is currently dragging the slider, false otherwise
+  private _heldHandle: number | null = null; // the handle that the user drags
+  private _startPositions: number[] = []; // where the handles were when the user took one
+  private _hasMoved = false; // true when the user has moved a handle since the start or the last change
+  private _isPlaced = false; // true once this handle has been at a place where it may stay
   private _isSyncing = false; // true when the slider is being updated programmatically, false otherwise
   private _isSettingHandles = false; // true when the card itself moves the handles, not the user
   private _valuesBarSetMode: FlexSliderCardValuesBarSetModeCallback | null =
@@ -239,8 +243,8 @@ export class FlexSliderCardSlider extends LitElement {
       this._onStart(handle);
     });
 
-    this._slider.on("change", (values: (number | string)[]) => {
-      void this._onChange(values);
+    this._slider.on("change", (values: (number | string)[], handle: number) => {
+      void this._onChange(values, handle);
     });
 
     // noUiSlider calls it at once, with the values of the entities
@@ -398,14 +402,25 @@ export class FlexSliderCardSlider extends LitElement {
 
     debuglog(`slider start ${handle}`);
     this._pressStartTime = Date.now();
+    this._heldHandle = handle;
+    this._startPositions = this._getPositions();
+    this._hasMoved = false;
+    this._isPlaced = false;
 
     this._userIsUpdating = true;
     this._emitUserUpdateStateChanged(true);
     this._valuesBarSetMode?.(FlexSliderCardValuesBarMode.USERUPDATE, handle);
   }
 
-  private async _onChange(values: (number | string)[]): Promise<void> {
+  private async _onChange(
+    values: (number | string)[],
+    handle: number
+  ): Promise<void> {
     debuglog("slider change");
+    const isChosen = this._hasMoved && this._isPlaced;
+    this._heldHandle = null;
+    this._hasMoved = false;
+    this._isPlaced = false;
     debuglog(`delay: ${Date.now() - this._pressStartTime}`);
     if (Date.now() - this._pressStartTime < PRESS_CONFIRM_DELAY_MS) {
       this._syncSliderToEntityValues();
@@ -418,15 +433,25 @@ export class FlexSliderCardSlider extends LitElement {
       return;
     }
 
+    const { entities } = this.config;
+    if (!entities[handle].hasValue() && !isChosen) {
+      this._syncSliderToEntityValues();
+      this._valuesBarSetMode?.(FlexSliderCardValuesBarMode.DEFAULT);
+      return;
+    }
+
     const nextValues = values.map(Number).slice(0, this.config.entityCount);
-    const currentValues = this.config.entities.map(
-      (entity) => entity.sliderValue
+    const currentValues = entities.map((entity) => entity.sliderValue);
+    // Without a value, only the entity of the moved handle changes, even to its last value
+    const changedIndexes = entities.flatMap((entity, index) =>
+      (
+        entity.hasValue()
+          ? currentValues[index] !== nextValues[index]
+          : index === handle && entity.isAvailable()
+      )
+        ? [index]
+        : []
     );
-    const changedIndexes = nextValues
-      .map((value, index) => (currentValues[index] === value ? -1 : index))
-      .filter(
-        (index) => index !== -1 && this.config.entities[index].isAvailable()
-      );
 
     if (changedIndexes.length === 0) {
       this._valuesBarSetMode?.(FlexSliderCardValuesBarMode.DEFAULT);
@@ -462,11 +487,24 @@ export class FlexSliderCardSlider extends LitElement {
     const editableValues = numbers.slice(0, this.config.entityCount);
 
     if (handle >= this.config.entityCount) {
-      this._valuesBarSetValue?.(editableValues);
+      this._showMovedValues(editableValues);
       return;
     }
 
     if (!this._isSettingHandles) {
+      this._hasMoved = true;
+      if (!this._isPlaced) {
+        const start = this._getPlaceStart(editableValues, handle);
+        if (editableValues[handle] < start && this._userIsUpdating) {
+          this._syncWarnings();
+          this._showMovedValues(editableValues, false);
+          return;
+        }
+        // The keys have no way to go through: they go to the first place
+        editableValues[handle] = Math.max(editableValues[handle], start);
+        this._isPlaced = true;
+      }
+
       const adjustedValues = this._getAdjustedHandleValues(
         editableValues,
         handle
@@ -479,7 +517,7 @@ export class FlexSliderCardSlider extends LitElement {
             }
           });
         });
-        this._valuesBarSetValue?.(adjustedValues);
+        this._showMovedValues(adjustedValues);
         return;
       }
     }
@@ -487,7 +525,7 @@ export class FlexSliderCardSlider extends LitElement {
     if (!this._isSettingHandles) {
       this._syncWarnings();
     }
-    this._valuesBarSetValue?.(editableValues);
+    this._showMovedValues(editableValues);
   }
 
   private _onEnd(): void {
@@ -518,6 +556,22 @@ export class FlexSliderCardSlider extends LitElement {
     }
 
     return `Error occurred while updating slider values: ${String(error)}`;
+  }
+
+  private _getPositions(): number[] {
+    return [this._slider.get()].flat().map(Number);
+  }
+
+  /** Show the new values of the handles that the user moves or pushes, not of the others. */
+  private _showMovedValues(values: number[], isPlaced = true): void {
+    this._valuesBarSetValue?.(
+      values.map((value, index) =>
+        index === this._heldHandle || value !== this._startPositions[index]
+          ? value
+          : undefined
+      ),
+      isPlaced
+    );
   }
 
   /** Move the handles as they are given, even if they are not in order. */
@@ -590,6 +644,27 @@ export class FlexSliderCardSlider extends LitElement {
     }
   }
 
+  /**
+   * The first place where the handle may stay. An entity that never had a value has its handle
+   * at the start of the slider: it goes there without pushing the handles that it passes.
+   */
+  private _getPlaceStart(values: number[], handle: number): number {
+    const { entities, handlesBehavior } = this.config;
+    if (
+      handlesBehavior === "unconstrained" ||
+      entities[handle].sliderValue !== undefined
+    ) {
+      return Number.NEGATIVE_INFINITY;
+    }
+    const [start] = getBounds(
+      values.map((value, index) =>
+        entities[index].sliderValue === undefined ? undefined : value
+      ),
+      handle
+    );
+    return start;
+  }
+
   private _getAdjustedHandleValues(
     values: number[],
     handle: number
@@ -609,7 +684,7 @@ export class FlexSliderCardSlider extends LitElement {
     const [leftBound, rightBound] = getBounds(
       values.map((value, index) =>
         entities[index].sliderValue === undefined ||
-        (isFlexible && entities[index].isAvailable())
+        (isFlexible && entities[index].hasValue())
           ? undefined
           : value
       ),
@@ -623,7 +698,7 @@ export class FlexSliderCardSlider extends LitElement {
     if (isFlexible) {
       const moved = nextValues[handle];
       entities.forEach((entity, index) => {
-        if (entity.isAvailable()) {
+        if (entity.hasValue()) {
           nextValues[index] =
             index < handle
               ? Math.min(nextValues[index], moved)
@@ -665,12 +740,16 @@ export class FlexSliderCardSlider extends LitElement {
   /** The warning color, for the handles where they are now, also during a move. */
   private _syncWarnings(): void {
     const { entities, connect } = this.config;
-    const positions = [this._slider.get()].flat().map(Number);
+    const positions = this._getPositions();
     const origins = this._slider.getOrigins();
     entities.forEach((_, index) => {
       origins[index].classList.toggle(
         "warning",
-        this.config.hasWarning(index, positions)
+        this.config.hasWarning(
+          index,
+          positions,
+          index === this._heldHandle && this._hasMoved && this._isPlaced
+        )
       );
     });
 
@@ -733,7 +812,8 @@ export class FlexSliderCardSlider extends LitElement {
       value,
       this.config.nbdigitsBubbles,
       this.config.unitBubbles,
-      this.config.showTextBubbles
+      this.config.showTextBubbles,
+      handle === this._heldHandle
     );
   }
 

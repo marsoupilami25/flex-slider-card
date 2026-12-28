@@ -135,6 +135,23 @@ On a phone, a finger that scrolls the page often touches a slider.
 - **HDL-MISS-6**: The handle of an unavailable entity, its bubble and its value in the
   values bar MUST have the warning color of the theme. If the card is inactive, they keep
   the disabled colors, as the rest of the card.
+- **HDL-MISS-7**: An entity in the state `unknown`, which has no value yet, MUST be shown as
+  an unavailable one, but its handle is free, so that the user can give it a value. Only the
+  move of this handle changes its entity. During the move, the chosen value replaces `N/A`.
+  - **HDL-MISS-7-S1**: **Given** handles at 19 and 23, whose second entity becomes
+    `unknown`, **When** the user moves the first one to 30, **Then** it stops at 23 with
+    `fixed` and `flexible`, and the second entity does not change.
+- **HDL-MISS-8**: With `fixed` and `flexible`, when the user moves the handle of an entity
+  that never had a value, it MUST go from the start of the slider to the first place where
+  the values are in order without moving the handles that it passes. It keeps the warning
+  color until there. If it is released before, it goes back to the start, and no service is
+  called. From there, it has its usual color, and moves as any other handle.
+  - **HDL-MISS-8-S1**: **Given** three handles at 19, unknown and 26, **When** the user
+    releases the second one at 15, **Then** it goes back to the start, and nothing changes.
+  - **HDL-MISS-8-S2**: **Given** the same handles, **When** the user releases the second one
+    at 22, **Then** the second entity is set to 22, and the other ones do not change.
+  - **HDL-MISS-8-S3**: **Given** the same handles, and `handlesbehavior` is `flexible`,
+    **When** the user moves the second one to 30, **Then** it pushes the third one to 30.
 
 ## Known differences
 
@@ -148,7 +165,4 @@ The card does not do yet what this spec says:
 - [#74](https://github.com/marsoupilami25/flex-slider-card/issues/74): a cover
   without position gives an empty card;
 - [#75](https://github.com/marsoupilami25/flex-slider-card/issues/75): a reference
-  that changes during a move can stay at its old place;
-- [#94](https://github.com/marsoupilami25/flex-slider-card/issues/94): an entity in the
-  state `unknown`, which has no value yet, is shown as NaN and can be changed when another
-  handle moves. It must show `N/A` too, but keep its handle free, to receive a first value.
+  that changes during a move can stay at its old place.

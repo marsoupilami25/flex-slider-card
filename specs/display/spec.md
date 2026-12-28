@@ -97,6 +97,8 @@ A connection fills the slider between two points.
   [value](#text-of-a-value) of each handle in a bar under a horizontal slider.
   - **DISP-BAR-1-S1**: **When** the user moves a handle, **Then** its new value shows at
     once in the bar, and stands out until the release.
+  - **DISP-BAR-1-S2**: **Given** `handlesbehavior` is `flexible`, **When** the user moves a
+    handle that pushes another one, **Then** the values of both follow in the bar.
 - **DISP-BAR-2**: A vertical card MUST NOT have a values bar.
 
 #### Bubbles

@@ -216,6 +216,27 @@ describe("the warning (DISP-WARN)", () => {
     expect(warned(card)).toEqual(same([false, false], [false]));
   });
 
+  it.each<[number, number, string[]]>([
+    [0, 30, ["30", "30", "30"]],
+    [2, 15, ["15", "15", "15"]],
+  ])(
+    "is not shown while the handle %i pushes the others, whose values follow",
+    async (handle, to, values) => {
+      const { card } = await mountAt([19, 23, 26], {
+        handlesbehavior: "flexible",
+      });
+      await grab(card, handle);
+      await moveTo(card, to);
+      expect(see.valuesBar(card)).toEqual(values);
+      expect(see.bubbles(card)).toEqual(values);
+      expect(warned(card)).toMatchObject({
+        handles: [false, false, false],
+        values: [false, false, false],
+      });
+      await release(card);
+    }
+  );
+
   it("finds the right filled part when the first ones are not filled", async () => {
     const { card } = await mountAt([19, 30, 26], {
       entities: [
