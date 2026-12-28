@@ -13,7 +13,7 @@ import type {
   FlexSliderCardValuesBarSetValueCallback,
 } from "./flex-slider-card-valuesbar";
 import { FlexSliderCardValuesBarMode } from "./flex-slider-card-valuesbar";
-import { getBounds, isOutOfOrder } from "./utils/handles-order";
+import { getBounds } from "./utils/handles-order";
 import { debuglog, minutesToTime } from "./utils/utils";
 import { FlexSliderCardEntityType } from "./utils/entity-management";
 import {
@@ -59,6 +59,7 @@ export class FlexSliderCardSlider extends LitElement {
   private _heldHandle: number | null = null; // the handle that the user drags
   private _startPositions: number[] = []; // where the handles were when the user took one
   private _hasMoved = false; // true when the user has moved a handle since the start or the last change
+  private _pushedHandles = new Set<number>(); // the handles that the user has pushed with the one that moves
   private _isPlaced = false; // true once this handle has been at a place where it may stay
   private _isSyncing = false; // true when the slider is being updated programmatically, false otherwise
   private _hasMissedValues = false; // true when new values came while the slider could not follow them
@@ -421,6 +422,7 @@ export class FlexSliderCardSlider extends LitElement {
     this._heldHandle = handle;
     this._startPositions = this._getPositions();
     this._hasMoved = false;
+    this._pushedHandles.clear();
     this._isPlaced = false;
 
     this._userIsUpdating = true;
@@ -434,8 +436,10 @@ export class FlexSliderCardSlider extends LitElement {
   ): Promise<void> {
     debuglog("slider change");
     const isChosen = this._hasMoved && this._isPlaced;
+    const chosenHandles = new Set([handle, ...this._pushedHandles]);
     this._heldHandle = null;
     this._hasMoved = false;
+    this._pushedHandles.clear();
     this._isPlaced = false;
     debuglog(`delay: ${Date.now() - this._pressStartTime}`);
     if (Date.now() - this._pressStartTime < PRESS_CONFIRM_DELAY_MS) {
@@ -450,26 +454,25 @@ export class FlexSliderCardSlider extends LitElement {
     }
 
     const { entities } = this.config;
-    if (!entities[handle].hasValue() && !isChosen) {
-      this._syncSliderToEntityValues();
-      this._valuesBarSetMode?.(FlexSliderCardValuesBarMode.DEFAULT);
-      return;
-    }
-
-    const nextValues = values.map(Number).slice(0, this.config.entityCount);
     const currentValues = entities.map((entity) => entity.sliderValue);
+    const nextValues = this._getReleasedValues(
+      values.map(Number),
+      handle,
+      chosenHandles
+    );
     // Without a value, only the entity of the moved handle changes, even to its last value
     const changedIndexes = entities.flatMap((entity, index) =>
-      (
-        entity.hasValue()
-          ? currentValues[index] !== nextValues[index]
-          : index === handle && entity.isAvailable()
-      )
+      isChosen &&
+      nextValues[index] !== undefined &&
+      (entity.hasValue()
+        ? currentValues[index] !== nextValues[index]
+        : index === handle && entity.isAvailable())
         ? [index]
         : []
     );
 
     if (changedIndexes.length === 0) {
+      this._syncSliderToEntityValues();
       this._valuesBarSetMode?.(FlexSliderCardValuesBarMode.DEFAULT);
       return;
     }
@@ -535,6 +538,9 @@ export class FlexSliderCardSlider extends LitElement {
         this._setHandles(() => {
           adjustedValues.forEach((value, index) => {
             if (value !== numbers[index]) {
+              if (index !== handle) {
+                this._pushedHandles.add(index);
+              }
               this._slider.setHandle(index, value, false, false);
             }
           });
@@ -628,28 +634,47 @@ export class FlexSliderCardSlider extends LitElement {
     this._setHandles(() => this._slider.set(values as number[], false));
   }
 
+  /**
+   * The value of each handle that the user has moved or pushed, undefined for the others.
+   * Home Assistant may have changed the others during the move: the chosen values are put in
+   * order with their values of now, not with the places where the slider still shows them.
+   */
+  private _getReleasedValues(
+    positions: number[],
+    handle: number,
+    chosenHandles: Set<number>
+  ): (number | undefined)[] {
+    const { entities, min, max } = this.config;
+    const values = entities.map(({ sliderValue }, index) =>
+      chosenHandles.has(index) || sliderValue === undefined
+        ? positions[index]
+        : Math.min(Math.max(sliderValue, min), max)
+    );
+    const adjusted = this._getAdjustedHandleValues(values, handle) ?? values;
+    return adjusted.map((value, index) =>
+      chosenHandles.has(index) || value !== values[index] ? value : undefined
+    );
+  }
+
   private async _commitChangedValues(
     changedIndexes: number[],
-    nextValues: number[]
+    nextValues: (number | undefined)[]
   ): Promise<void> {
     for (const index of changedIndexes) {
       // eslint-disable-next-line no-await-in-loop -- one service call at a time
-      await this.config.entities[index].setSliderValue(nextValues[index]);
+      await this.config.entities[index].setSliderValue(nextValues[index]!);
     }
   }
 
   private async _commitChangedValuesInOrder(
     currentValues: (number | undefined)[],
-    nextValues: number[],
+    nextValues: (number | undefined)[],
     changedIndexes: number[]
   ): Promise<void> {
     const workingValues = [...currentValues];
     const pendingIndexes = new Set(changedIndexes);
-    const isOutOfOrderAtStart = changedIndexes.some((index) =>
-      isOutOfOrder(currentValues, index)
-    );
     const commit = async (index: number): Promise<void> => {
-      await this.config.entities[index].setSliderValue(nextValues[index]);
+      await this.config.entities[index].setSliderValue(nextValues[index]!);
       workingValues[index] = nextValues[index];
       pendingIndexes.delete(index);
     };
@@ -659,7 +684,7 @@ export class FlexSliderCardSlider extends LitElement {
 
       for (const index of Array.from(pendingIndexes)) {
         const [leftValue, rightValue] = getBounds(workingValues, index);
-        const targetValue = nextValues[index];
+        const targetValue = nextValues[index]!;
 
         if (leftValue <= targetValue && targetValue <= rightValue) {
           // eslint-disable-next-line no-await-in-loop -- in order, so that the values never cross
@@ -668,14 +693,10 @@ export class FlexSliderCardSlider extends LitElement {
         }
       }
 
-      if (!progressed && isOutOfOrderAtStart) {
+      if (!progressed) {
         // No order avoids it: the values had crossed before the move
         // eslint-disable-next-line no-await-in-loop -- one service call at a time
         await commit([...pendingIndexes][0]);
-      } else if (!progressed) {
-        throw new Error(
-          "Unable to update entities while preserving non-decreasing handle order"
-        );
       }
     }
   }

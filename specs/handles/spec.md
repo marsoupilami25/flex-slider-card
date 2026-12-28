@@ -103,12 +103,20 @@ On a phone, a finger that scrolls the page often touches a slider.
   - **HDL-SYNC-2-S1**: **Given** a handle that the user holds, **When** Home
     Assistant changes its entity, **Then** the handle stays under the hand of the
     user until the release.
+  - **HDL-SYNC-2-S2**: **Given** handles at 19 and 23, and the user who moves the first one
+    to 21, **When** Home Assistant changes the second entity to 30 before the release,
+    **Then** the first entity is set to 21, and the second one stays at 30.
 - **HDL-SYNC-3**: When Home Assistant gives values that are not in order, the card MUST show
   each handle at the value of its entity, and MUST NOT change any entity by itself. The
   card then shows a [warning](../display/spec.md#values-not-in-order).
   - **HDL-SYNC-3-S1**: **Given** `handlesbehavior` is `fixed`, and handles at 19, 23 and
     26, **When** the second entity becomes 30, **Then** the handles are at 19, 30 and 26,
     and no service is called.
+- **HDL-SYNC-4**: On release, HDL-PASS-1 MUST apply with the values that the other entities
+  have at that moment, not with those from before the press.
+  - **HDL-SYNC-4-S1**: **Given** `handlesbehavior` is `fixed`, and the user who has moved the
+    first handle to 22, **When** the second entity goes from 23 to 20 before the release,
+    **Then** the first entity is set to 20.
 
 ### Missing or unavailable entities
 
@@ -154,10 +162,3 @@ On a phone, a finger that scrolls the page often touches a slider.
     **When** the user moves the second one to 30, **Then** it pushes the third one to 30.
 - **HDL-MISS-9**: For a cover that gives no position, the card MUST show a message instead of
   the slider, and show the slider once the position is there.
-
-## Known differences
-
-The card does not do yet what this spec says:
-
-- [#70](https://github.com/marsoupilami25/flex-slider-card/issues/70): an entity
-  that changes during the move of another one gets its old value back.
