@@ -27,6 +27,11 @@ Names such as `adaptivestateactive` are options of the configuration of the card
 - **STATE-COND-4**: A `state` or `numeric_state` condition MUST have an `entity`.
   - **STATE-COND-4-S1**: **When** a `state` or `numeric_state` condition has no
     `entity`, **Then** the configuration is wrong, and the card shows an error message.
+- **STATE-COND-5**: A `view_columns` condition MUST compare `min` and `max` with the number
+  of columns that Home Assistant gives for a sections view, and follow its changes. In the
+  other views, which give no number, it is true, as for the cards of Home Assistant.
+  - **STATE-COND-5-S1**: **Given** a condition with `min: 2`, **When** the window becomes so
+    narrow that the view has one column, **Then** the card becomes inactive.
 
 ### Look
 
@@ -51,6 +56,4 @@ Names such as `adaptivestateactive` are options of the configuration of the card
 
 - [#92](https://github.com/marsoupilami25/flex-slider-card/issues/92): a `state` or
   `numeric_state` condition without `entity` is accepted: the card checks the entity
-  of the first handle;
-- [#91](https://github.com/marsoupilami25/flex-slider-card/issues/91): `view_columns` is
-  always true.
+  of the first handle.
