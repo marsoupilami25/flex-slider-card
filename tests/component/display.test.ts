@@ -5,6 +5,7 @@ import {
   center,
   mountCard,
   one,
+  REFERENCE_MARK,
   pointAt,
   see,
   settle,
@@ -484,4 +485,68 @@ it("shows two numbers of the number domain", async () => {
     entities: [{ entity: NUMBER_MIN }, { entity: NUMBER_MAX }],
   });
   expect(see.positions(card)).toEqual([20, 25]);
+});
+
+describe("the reference close to the handles (#67)", () => {
+  /** What is drawn at the middle of an element: its own colors do not matter. */
+  const onTop = (card: Element, element: Element, among: Element[]) => {
+    const { x, y } = center(element);
+    const root = one(card, "flex-slider-card-slider").shadowRoot!;
+    for (const each of among) {
+      (each as HTMLElement).style.setProperty("pointer-events", "auto");
+    }
+    return root.elementsFromPoint(x, y).find((found) => among.includes(found));
+  };
+
+  it.each<[string, Config]>([
+    ["std", {}],
+    ["compact", { format: "compact" }],
+    ["vertical", { orientation: "vertical", verticalheight: 5 }],
+  ])(
+    "%s: its bubble is below those of the handles, its mark above them",
+    async (_name, options) => {
+      const { card, ha } = await mountCard({
+        min: 10,
+        max: 40,
+        entities: [{ entity: TEST1 }, { entity: TEST2 }, { entity: TEST3 }],
+        bubblesactive: true,
+        reference: { entity: REF, text: "Ref", bubble: true, unit: "C" },
+        ...options,
+      });
+      const mark = one(card, REFERENCE_MARK);
+      const own = one(card, ".reference-bubble-origin .noUi-tooltip");
+      const handles = see.handles(card);
+      const bubbles = all(
+        card,
+        ".noUi-origin:not(.display-reference-origin) .noUi-tooltip"
+      );
+      for (const [index, value] of [19, 23, 26].entries()) {
+        ha.set(REF, value);
+        await settle(card);
+        await expect.poll(() => all(card, ".noUi-state-tap")).toEqual([]);
+        expect(center(own).y).toBeCloseTo(center(bubbles[index]).y, -1);
+        expect(onTop(card, bubbles[index], [...bubbles, own])).toBe(
+          bubbles[index]
+        );
+        expect(onTop(card, handles[index], [...handles, mark])).toBe(mark);
+      }
+      expect(see.referenceBubble(card)).toBe("Ref: 26C");
+    }
+  );
+
+  it("shows one mark only", async () => {
+    const { card } = await mountCard({
+      ...two,
+      reference: { entity: REF, bubble: true },
+      adaptivestateactive: true,
+      adaptivestate: {
+        conditions: [{ condition: "numeric_state", entity: REF, above: 90 }],
+      },
+    });
+    const hidden = one(card, ".reference-bubble-origin .noUi-handle");
+    const style = getComputedStyle(hidden);
+    expect(style.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    expect(style.borderTopWidth).toBe("0px");
+    expect(style.boxShadow).toBe("none");
+  });
 });

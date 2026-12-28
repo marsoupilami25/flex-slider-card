@@ -165,6 +165,11 @@ A minimum can be above its maximum when Home Assistant changes the entities.
   - **DISP-REF-5-S1**: **Given** a reference at 21, with the text `Room` and the unit
     `°C`, **When** `reference.valuesbar` and `valuesbartextlarge` are on, **Then** the
     values bar shows only `Room: 21°C`, twice as large as usual.
+- **DISP-REF-6**: Close to a handle, the mark of the reference MUST be above the handle, and
+  the bubble of the reference below those of the handles, whose values stay readable.
+  - **DISP-REF-6-S1**: **Given** handles at 19 and 23 with their bubbles, **When** the
+    reference is at 21, **Then** 19 and 23 can be read, and the bubble of the reference can
+    be partly hidden.
 
 ### Theme and styles
 
@@ -187,8 +192,3 @@ The user can avoid them:
 - in vertical mode, the first tick label can touch the title. In a sections view,
   give the card more rows than `verticalheight`. A height in percent is requested
   in [#80](https://github.com/marsoupilami25/flex-slider-card/issues/80).
-
-## Known differences
-
-- [#67](https://github.com/marsoupilami25/flex-slider-card/issues/67): the bubble of
-  the reference can hide those of the handles.

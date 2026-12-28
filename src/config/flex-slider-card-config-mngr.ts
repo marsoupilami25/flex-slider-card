@@ -732,6 +732,7 @@ export class FlexSliderCardConfigMngr {
         this._config.connectend!,
         false,
         false,
+        ...(this.hasReferenceBubble ? [false] : []),
       ];
     }
 
@@ -917,14 +918,24 @@ export class FlexSliderCardConfigMngr {
     return this._referenceEntity;
   }
 
-  /** The place of each handle, then the two of the reference. A value never known is at `min`. */
+  /**
+   * The place of each handle, then those of the reference: a hidden one at `max`, its mark, and
+   * its bubble if there is one. A value never known is at `min`.
+   */
   public get sliderValues(): number[] {
     const values = this._entities.map(
       (entity) => entity.sliderValue ?? this.min
     );
-    return this.hasReference
-      ? [...values, this.max, this.referenceEntity.sliderValue ?? this.min]
-      : values;
+    if (!this.hasReference) {
+      return values;
+    }
+    const reference = this.referenceEntity.sliderValue ?? this.min;
+    return [
+      ...values,
+      this.max,
+      reference,
+      ...(this.hasReferenceBubble ? [reference] : []),
+    ];
   }
 
   public entitiesExist(): boolean {

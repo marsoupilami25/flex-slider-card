@@ -304,6 +304,15 @@ describe("entities", () => {
       false,
       false,
     ]);
+    // One more for the bubble of the reference
+    expect(read({ reference: { entity: REF, bubble: true } }).connect).toEqual([
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
     const chosen = [
       { entity: TEST1, connectprevious: true },
       { entity: TEST2, connectprevious: false },

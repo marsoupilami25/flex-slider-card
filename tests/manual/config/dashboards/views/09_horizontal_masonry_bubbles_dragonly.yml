@@ -42,7 +42,7 @@ cards:
           - **drag**: no bubble at rest. Move a handle: only its bubble appears. Release it: the bubble disappears.
           - **on** and **drag** cards have the same height: the space of the bubbles is always kept.
           - **Ref tip**: the bubble of the reference (*Ref: 21.0C*, or *Ref: 21C* in **Cmp**) is always visible, even with **drag**.
-          - **Cmp | Bul+Ref tip | on**: the bubble of the reference is on top, and hides a part of its neighbors when the values are close.
+          - **Cmp | Bul+Ref tip | on**: the bubble of the reference is below its neighbors, which hide a part of it when the values are close.
           - **time**: the bubble shows *Start* or *End*, and moves by steps of 15 minutes.
   - type: heading
     icon: ""

@@ -33,7 +33,7 @@ sections:
           ### Expected
 
           - One bubble above each handle. With **VB**, it shows the same text as the values bar.
-          - **Ref tip**: *Ref: 21.0C* above the grey mark, without a frame. It hides a part of the bubbles next to it. This card has no values bar.
+          - **Ref tip**: *Ref: 21.0C* above the grey mark, without a frame. The bubbles next to it hide a part of it. This card has no values bar.
           - **RTL**: the lowest value is on the right.
           - The first **inum | r1** goes from 0 to 100 by steps of 10: Test1 and Test2 are both at 20, and a single bubble is visible.
           - Nothing goes over the top or the bottom of the card, even with **r1**.
