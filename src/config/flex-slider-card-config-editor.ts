@@ -1,7 +1,8 @@
-import { fireEvent, HomeAssistant, LovelaceCardEditor } from "custom-card-helpers";
+import type { HomeAssistant, LovelaceCardEditor } from "custom-card-helpers";
+import { fireEvent } from "custom-card-helpers";
 import { css, html, LitElement, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import {
+import type {
   FlexSliderCardConfig,
   FlexSliderCardHandleConfig,
 } from "./flex-slider-card-config-type";
@@ -15,7 +16,7 @@ import {
   hasLegacyValuesBarTextConfig,
   setLegacyHandle,
 } from "../utils/config-legacy-helpers";
-import { HaFormSchema } from "../type/ha";
+import type { HaFormSchema } from "../type/ha";
 import {
   adaptiveStateOptionsSchema,
   computeSchema,
@@ -24,13 +25,18 @@ import {
   handlesBehaviorSchema,
 } from "./flex-slider-card-config-form";
 import { flexSliderCardConfigLabels } from "./flex-slider-card-config-labels";
-import { FlexSliderCardEntityType, getEntityType } from "../utils/entity-management";
+import {
+  FlexSliderCardEntityType,
+  getEntityType,
+} from "../utils/entity-management";
 import "../conditional/flex-slider-card-condition-editor";
 import type { Condition } from "../conditional/flex-slider-card-validate-condition";
 
 @customElement("flex-slider-card-config-editor")
-export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCardEditor {
-
+export class FlexSliderCardConfigEditor
+  extends LitElement
+  implements LovelaceCardEditor
+{
   /****************************************************/
   /* attributes                                       */
   /****************************************************/
@@ -79,14 +85,21 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
       font: inherit;
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, transform 120ms ease;
+      transition:
+        background-color 120ms ease,
+        color 120ms ease,
+        border-color 120ms ease,
+        transform 120ms ease;
       margin-bottom: -1px;
       position: relative;
       z-index: 0;
     }
 
     .tab[selected] {
-      background: var(--card-background-color, var(--ha-card-background, white));
+      background: var(
+        --card-background-color,
+        var(--ha-card-background, white)
+      );
       color: var(--primary-text-color);
       border-color: var(--primary-color);
       z-index: 2;
@@ -96,7 +109,10 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
       border: 1px solid var(--divider-color);
       border-radius: 14px;
       padding: 16px;
-      background: var(--card-background-color, var(--ha-card-background, white));
+      background: var(
+        --card-background-color,
+        var(--ha-card-background, white)
+      );
     }
 
     .section {
@@ -144,7 +160,10 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
       border-radius: 8px;
       margin-top: 13px;
       overflow: visible;
-      background: var(--card-background-color, var(--ha-card-background, white));
+      background: var(
+        --card-background-color,
+        var(--ha-card-background, white)
+      );
     }
 
     .custom-expandable summary {
@@ -260,7 +279,7 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
       isNumber,
       isVertical,
       isCompact,
-      selectedEntityType,
+      selectedEntityType
     );
 
     return html`
@@ -289,84 +308,93 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
         </div>
 
         <div class="panel">
-          ${this._activeTab === "config"
-            ? html`
-                <section class="section">
-                  <ha-form
-                    .hass=${this.hass}
-                    .data=${this._config}
-                    .schema=${schema}
-                    .computeLabel=${this._computeLabel}
-                    @value-changed=${this._handleConfigChanged}
-                  ></ha-form>
-                  ${this._config.adaptivestateactive === true
-                    ? this._renderAdaptiveStateEditor()
-                    : nothing}
-                </section>
-              `
-            : html`
-                <section class="section">
-                  <div class="section-header">
-                    <p class="section-description">
-                      Configure one or more entities. Every handle must use a compatible domain.
-                    </p>
-                    <div class="section-tools">
-                      ${entities.length > 1
-                        ? html`
-                            <ha-form
-                              .hass=${this.hass}
-                              .data=${this._config}
-                              .schema=${handlesBehaviorSchema}
-                              .computeLabel=${this._computeLabel}
-                              @value-changed=${this._handleConfigChanged}
-                            ></ha-form>
-                          `
-                        : nothing}
-                      <div class="section-actions">
-                        <button
-                          class="action-button icon-button"
-                          type="button"
-                          aria-label="Remove last entity"
-                          ?disabled=${entities.length === 1}
-                          @click=${this._removeLastHandle}
-                        >
-                          -
-                        </button>
-                        <button
-                          class="action-button icon-button"
-                          type="button"
-                          aria-label="Add entity"
-                          @click=${this._addHandle}
-                        >
-                          +
-                        </button>
+          ${
+            this._activeTab === "config"
+              ? html`
+                  <section class="section">
+                    <ha-form
+                      .hass=${this.hass}
+                      .data=${this._config}
+                      .schema=${schema}
+                      .computeLabel=${this._computeLabel}
+                      @value-changed=${this._handleConfigChanged}
+                    ></ha-form>
+                    ${
+                      this._config.adaptivestateactive === true
+                        ? this._renderAdaptiveStateEditor()
+                        : nothing
+                    }
+                  </section>
+                `
+              : html`
+                  <section class="section">
+                    <div class="section-header">
+                      <p class="section-description">
+                        Configure one or more entities. Every handle must use a
+                        compatible domain.
+                      </p>
+                      <div class="section-tools">
+                        ${
+                          entities.length > 1
+                            ? html`
+                                <ha-form
+                                  .hass=${this.hass}
+                                  .data=${this._config}
+                                  .schema=${handlesBehaviorSchema}
+                                  .computeLabel=${this._computeLabel}
+                                  @value-changed=${this._handleConfigChanged}
+                                ></ha-form>
+                              `
+                            : nothing
+                        }
+                        <div class="section-actions">
+                          <button
+                            class="action-button icon-button"
+                            type="button"
+                            aria-label="Remove last entity"
+                            ?disabled=${entities.length === 1}
+                            @click=${this._removeLastHandle}
+                          >
+                            -
+                          </button>
+                          <button
+                            class="action-button icon-button"
+                            type="button"
+                            aria-label="Add entity"
+                            @click=${this._addHandle}
+                          >
+                            +
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div class="handle-list">
-                    ${entities.map((handleConfig, index) => html`
-                      <div class="handle-card">
-                        <ha-form
-                          .hass=${this.hass}
-                          .data=${handleConfig}
-                          .schema=${this._getHandleSchema(index)}
-                          .computeLabel=${this._computeHandleLabel(index)}
-                          @value-changed=${(ev: CustomEvent) => this._handleHandleChanged(ev, index)}
-                        ></ha-form>
-                      </div>
-                    `)}
-                  </div>
+                    <div class="handle-list">
+                      ${entities.map(
+                        (handleConfig, index) => html`
+                          <div class="handle-card">
+                            <ha-form
+                              .hass=${this.hass}
+                              .data=${handleConfig}
+                              .schema=${this._getHandleSchema(index)}
+                              .computeLabel=${this._computeHandleLabel(index)}
+                              @value-changed=${(ev: CustomEvent) => this._handleHandleChanged(ev, index)}
+                            ></ha-form>
+                          </div>
+                        `
+                      )}
+                    </div>
 
-                  <ha-form
-                    .hass=${this.hass}
-                    .data=${this._config}
-                    .schema=${connectEndSchema}
-                    .computeLabel=${this._computeLabel}
-                    @value-changed=${this._handleConfigChanged}
-                  ></ha-form>
-                </section>
-              `}
+                    <ha-form
+                      .hass=${this.hass}
+                      .data=${this._config}
+                      .schema=${connectEndSchema}
+                      .computeLabel=${this._computeLabel}
+                      @value-changed=${this._handleConfigChanged}
+                    ></ha-form>
+                  </section>
+                `
+          }
         </div>
       </div>
     `;
@@ -379,9 +407,10 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
   public setConfig(config: FlexSliderCardConfig): void {
     // legacy entities configuration start
     const hasAnyLegacyEntityConfig = this._hasLegacyEntityConfig(config);
-    const legacyEntityConflictError = this._getLegacyEntityConflictError(config);
+    const legacyEntityConflictError =
+      this._getLegacyEntityConflictError(config);
 
-    if (legacyEntityConflictError) {  
+    if (legacyEntityConflictError) {
       this._error = legacyEntityConflictError;
       this._config = config;
       return;
@@ -409,17 +438,19 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
     return flexSliderCardConfigLabels[schema.name];
   };
 
-  private _computeHandleLabel = (index: number) => (schema: HaFormSchema): string | undefined => {
-    if (!("name" in schema)) return undefined;
-    if (schema.name === "entity") {
-      return `Entity ${index + 1}`;
-    }
-    if (schema.name === "text") {
-      return `Text ${index + 1}`;
-    }
+  private _computeHandleLabel =
+    (index: number) =>
+    (schema: HaFormSchema): string | undefined => {
+      if (!("name" in schema)) return undefined;
+      if (schema.name === "entity") {
+        return `Entity ${index + 1}`;
+      }
+      if (schema.name === "text") {
+        return `Text ${index + 1}`;
+      }
 
-    return this._computeLabel(schema);
-  };
+      return this._computeLabel(schema);
+    };
 
   private _selectTab(tab: "config" | "entities"): void {
     this._activeTab = tab;
@@ -433,7 +464,10 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
             <ha-icon icon="mdi:state-machine"></ha-icon>
             <span>Adaptative State</span>
           </span>
-          <ha-icon class="custom-expandable-arrow" icon="mdi:chevron-down"></ha-icon>
+          <ha-icon
+            class="custom-expandable-arrow"
+            icon="mdi:chevron-down"
+          ></ha-icon>
         </summary>
         <div class="custom-expandable-content">
           <ha-form
@@ -470,7 +504,10 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
         nextConfig.reference.valuesbar = false;
         nextConfig.reference.valuesbartextlarge = false;
       }
-    } else if (nextConfig.reference && nextConfig.reference.valuesbar !== true) {
+    } else if (
+      nextConfig.reference &&
+      nextConfig.reference.valuesbar !== true
+    ) {
       nextConfig.reference.valuesbartextlarge = false;
     }
     this._applyConfig(nextConfig);
@@ -484,7 +521,9 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
 
     const nextConfig = this._cloneConfig();
     const entities = nextConfig.entities ?? [];
-    entities[index] = this._normalizeHandle(ev.detail.value as FlexSliderCardHandleConfig);
+    entities[index] = this._normalizeHandle(
+      ev.detail.value as FlexSliderCardHandleConfig
+    );
     nextConfig.entities = entities;
     this._applyConfig(nextConfig);
   }
@@ -496,7 +535,8 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
     }
 
     const nextConfig = this._cloneConfig();
-    const nextAdaptiveState = ev.detail.value as FlexSliderCardConfig["adaptivestate"];
+    const nextAdaptiveState = ev.detail
+      .value as FlexSliderCardConfig["adaptivestate"];
     nextConfig.adaptivestate = {
       ...(nextConfig.adaptivestate ?? {}),
       ...(nextAdaptiveState ?? {}),
@@ -505,7 +545,9 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
     this._applyConfig(nextConfig);
   };
 
-  private _handleAdaptiveStateConditionsChanged = (ev: CustomEvent<{ conditions: Condition[] }>): void => {
+  private _handleAdaptiveStateConditionsChanged = (
+    ev: CustomEvent<{ conditions: Condition[] }>
+  ): void => {
     ev.stopPropagation();
     if (!this._config) {
       return;
@@ -562,7 +604,9 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
   /* Private methods - handles management             */
   /****************************************************/
 
-  private _normalizeHandle(handle?: FlexSliderCardHandleConfig): FlexSliderCardHandleConfig {
+  private _normalizeHandle(
+    handle?: FlexSliderCardHandleConfig
+  ): FlexSliderCardHandleConfig {
     const normalizedHandle: FlexSliderCardHandleConfig = {
       entity: handle?.entity ?? "",
       text: handle?.text ?? "",
@@ -575,7 +619,9 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
     return normalizedHandle;
   }
 
-  private _normalizeReference(reference?: FlexSliderCardConfig["reference"]): FlexSliderCardConfig["reference"] {
+  private _normalizeReference(
+    reference?: FlexSliderCardConfig["reference"]
+  ): FlexSliderCardConfig["reference"] {
     if (reference == null) {
       return undefined;
     }
@@ -590,7 +636,9 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
     };
   }
 
-  private _normalizeAdaptiveState(adaptiveState?: FlexSliderCardConfig["adaptivestate"]): FlexSliderCardConfig["adaptivestate"] {
+  private _normalizeAdaptiveState(
+    adaptiveState?: FlexSliderCardConfig["adaptivestate"]
+  ): FlexSliderCardConfig["adaptivestate"] {
     if (adaptiveState == null) {
       return undefined;
     }
@@ -599,14 +647,17 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
       conditions: Array.isArray(adaptiveState.conditions)
         ? structuredClone(adaptiveState.conditions)
         : [],
-      editablewhenlinkedinactive: adaptiveState.editablewhenlinkedinactive ?? false,
+      editablewhenlinkedinactive:
+        adaptiveState.editablewhenlinkedinactive ?? false,
     };
   }
 
   private _getHandleSchema(index: number): HaFormSchema[] {
     const entityCount = this._config.entities?.length ?? 0;
     const excludedEntities = (this._config.entities ?? [])
-      .map((handle, handleIndex) => handleIndex === index ? "" : handle.entity ?? "")
+      .map((handle, handleIndex) =>
+        handleIndex === index ? "" : (handle.entity ?? "")
+      )
       .filter((entityId) => entityId !== "");
 
     return handleSchema.map((schema) => {
@@ -627,7 +678,10 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
         return {
           ...schema,
           schema: schema.schema.map((fieldSchema) => {
-            if (!("name" in fieldSchema) || fieldSchema.name !== "connectprevious") {
+            if (
+              !("name" in fieldSchema) ||
+              fieldSchema.name !== "connectprevious"
+            ) {
               return fieldSchema;
             }
 
@@ -647,7 +701,10 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
     return createEmptyLegacyHandle();
   }
 
-  private _getDefaultConnectPrevious(index: number, entityCount: number): boolean {
+  private _getDefaultConnectPrevious(
+    index: number,
+    entityCount: number
+  ): boolean {
     if (entityCount <= 1) {
       return true;
     }
@@ -659,7 +716,9 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
   /* Private methods - entities management            */
   /****************************************************/
 
-  private _getEntityType(entityId?: string): FlexSliderCardEntityType | undefined {
+  private _getEntityType(
+    entityId?: string
+  ): FlexSliderCardEntityType | undefined {
     if (!entityId) {
       return undefined;
     }
@@ -671,7 +730,9 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
     }
   }
 
-  private _getSelectedEntityType(handles: FlexSliderCardHandleConfig[]): FlexSliderCardEntityType | undefined {
+  private _getSelectedEntityType(
+    handles: FlexSliderCardHandleConfig[]
+  ): FlexSliderCardEntityType | undefined {
     for (const handle of handles) {
       const entityType = this._getEntityType(handle.entity);
       if (entityType !== undefined) {
@@ -691,7 +752,9 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
     // legacy entities configuration end
   }
 
-  private _getLegacyEntityConflictError(config?: FlexSliderCardConfig): string | undefined {
+  private _getLegacyEntityConflictError(
+    config?: FlexSliderCardConfig
+  ): string | undefined {
     // legacy entities configuration start
     if (config?.entity_min !== undefined && config?.entity_max === undefined) {
       return "Cannot use 'entity_min' without 'entity_max' in the editor configuration";
@@ -701,7 +764,10 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
       return "Cannot use 'entity_max' without 'entity_min' in the editor configuration";
     }
 
-    if (config?.entity_min !== undefined && config.entities?.[0] !== undefined) {
+    if (
+      config?.entity_min !== undefined &&
+      config.entities?.[0] !== undefined
+    ) {
       return "Cannot use both 'entity_min/entity_max' and 'entities' in the editor configuration";
     }
 
@@ -713,7 +779,9 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
     // legacy entities configuration end
   }
 
-  private _normalizeConfig(config?: FlexSliderCardConfig): FlexSliderCardConfig {
+  private _normalizeConfig(
+    config?: FlexSliderCardConfig
+  ): FlexSliderCardConfig {
     const {
       // legacy entities configuration start
       entity_min,
@@ -777,5 +845,4 @@ export class FlexSliderCardConfigEditor extends LitElement implements LovelaceCa
       ...normalizedConfig,
     };
   }
-
 }

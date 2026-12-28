@@ -1,0 +1,11 @@
+title: 2. Horizontal masonry
+views:
+  - !include views/05_horizontal_masonry_basic.yml
+  - !include views/06_horizontal_masonry_horizontalwidth.yml
+  - !include views/07_horizontal_masonry_card_mod.yml
+  - !include views/32_horizontal_masonry_uix.yml
+  - !include views/08_horizontal_masonry_bubbles.yml
+  - !include views/09_horizontal_masonry_bubbles_dragonly.yml
+  - !include views/10_horizontal_masonry_ticks.yml
+  - !include views/11_horizontal_masonry_bubbles_ticks.yml
+  - !include views/12_horizontal_masonry_handlesbehavior.yml

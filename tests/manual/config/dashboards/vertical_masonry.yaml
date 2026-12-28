@@ -1,0 +1,8 @@
+title: 4. Vertical masonry
+views:
+  - !include views/17_vertical_masonry_basic.yml
+  - !include views/18_vertical_masonry_verticallayout.yml
+  - !include views/19_vertical_masonry_bubbles.yml
+  - !include views/20_vertical_masonry_ticks.yml
+  - !include views/21_vertical_masonry_bubbles_ticks.yml
+  - !include views/22_vertical_masonry_handlesbehavior.yml

@@ -1,0 +1,34 @@
+# Monthly version updates, one grouped pull request per ecosystem
+# (CONTRIBUTING.md). Left out, updated by hand:
+# - the `dependencies` of the card (lit, noUiSlider...): they change what the
+#   card does, so each update has its issue;
+# - playwright: it changes the browser, so the reference images of the visual
+#   tests (tests/README.md);
+# - the major versions of TypeScript.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels: [tech, ignore-for-release]
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    labels: [tech, ignore-for-release]
+    allow:
+      - dependency-type: development
+    ignore:
+      - dependency-name: playwright
+      # typescript-eslint 8 does not support every new version of TypeScript
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+    groups:
+      npm:
+        patterns: ["*"]

@@ -1,24 +1,31 @@
-import { HomeAssistant } from "custom-card-helpers";
+import type { HomeAssistant } from "custom-card-helpers";
 import { FlexSliderCardEntity } from "../flex-slider-card-entity";
-import {
+import { isCrossedBefore, isOutOfOrder } from "../utils/handles-order";
+import type {
   FlexSliderCardConfig,
+  FlexSliderCardDirection,
+  FlexSliderCardHandlesBehavior,
+  FlexSliderCardOrientation,
+  FlexSliderCardVerticalLayout,
+} from "./flex-slider-card-config-type";
+import {
   assertFlexSliderCardFormat,
   assertFlexSliderCardDigits,
   assertFlexSliderCardDirection,
-  FlexSliderCardDirection,
   assertFlexSliderCardHandlesBehavior,
-  FlexSliderCardHandlesBehavior,
   assertFlexSliderCardOrientation,
-  FlexSliderCardOrientation,
   assertFlexSliderCardVerticalLayout,
-  FlexSliderCardVerticalLayout,
 } from "./flex-slider-card-config-type";
 import {
   assertOptionalString,
   assertOptionalNumber,
-  assertOptionalBoolean
+  assertOptionalBoolean,
 } from "../utils/utils";
-import { FlexSliderCardEntityType, getEntityType, isValidEntityId } from "../utils/entity-management";
+import {
+  FlexSliderCardEntityType,
+  getEntityType,
+  isValidEntityId,
+} from "../utils/entity-management";
 import {
   clearLegacyEntityTexts,
   getLegacyHandleText,
@@ -27,20 +34,22 @@ import {
   hasLegacyValuesBarTextConfig,
   setLegacyHandle,
 } from "../utils/config-legacy-helpers";
-import { validateConditionalConfig, type Condition } from "../conditional/flex-slider-card-validate-condition";
+import {
+  validateConditionalConfig,
+  type Condition,
+} from "../conditional/flex-slider-card-validate-condition";
 
 export class FlexSliderCardConfigMngr {
-
   private _config: FlexSliderCardConfig;
   private _entities: FlexSliderCardEntity[];
   private _referenceEntity?: FlexSliderCardEntity;
   private _entitytype?: FlexSliderCardEntityType;
 
   constructor(config: FlexSliderCardConfig) {
-    this._config = structuredClone(config);      // user configuration object
-    this._entities = [];        // entities objects ordered like handles in config.entities
+    this._config = structuredClone(config); // user configuration object
+    this._entities = []; // entities objects ordered like handles in config.entities
     this._referenceEntity = undefined; // optional non-editable reference handle
-    this._entitytype = undefined;    // entity type: "number", "time", or "cover", shared by all handles
+    this._entitytype = undefined; // entity type: "number", "time", or "cover", shared by all handles
 
     this._checkFormat();
     this._checkTitle();
@@ -77,7 +86,7 @@ export class FlexSliderCardConfigMngr {
     this._resetAdaptiveState();
   }
 
-  public get config() : FlexSliderCardConfig {
+  public get config(): FlexSliderCardConfig {
     return this._config;
   }
 
@@ -92,9 +101,9 @@ export class FlexSliderCardConfigMngr {
     assertFlexSliderCardFormat(this._config.format);
   }
 
-  protected _updateFormat(hass: HomeAssistant): void { }
+  protected _updateFormat(_hass: HomeAssistant): void {}
 
-  protected _resetFormat(): void { }
+  protected _resetFormat(): void {}
 
   public get isCompact(): boolean {
     return this._config.format === "compact";
@@ -110,14 +119,14 @@ export class FlexSliderCardConfigMngr {
 
   protected _checkTitle(): void {
     assertOptionalString(this._config.name, "name");
-    if (this._config.name == undefined) {
+    if (this._config.name == null) {
       this._config.name = undefined;
     }
   }
 
-  protected _updateTitle(hass: HomeAssistant): void { }
+  protected _updateTitle(_hass: HomeAssistant): void {}
 
-  protected _resetTitle(): void { }
+  protected _resetTitle(): void {}
 
   public get hasTitle(): boolean {
     return this._config.name !== undefined;
@@ -149,7 +158,8 @@ export class FlexSliderCardConfigMngr {
     assertFlexSliderCardDigits(this._config.valuesbar.digits);
 
     if (this._config.valuesbar.digits === "auto") {
-      this._config.valuesbar.nbdigits = this.step.toString().split(".")[1]?.length || 0; //_checkSlider should have been called before and set a default value for step if it was not defined by the user
+      this._config.valuesbar.nbdigits =
+        this.step.toString().split(".")[1]?.length || 0; //_checkSlider should have been called before and set a default value for step if it was not defined by the user
     }
     if (this._config.valuesbar.nbdigits == null) {
       this._config.valuesbar.nbdigits = 0;
@@ -167,15 +177,14 @@ export class FlexSliderCardConfigMngr {
     if (this._config.valuesbar.showtext == null) {
       this._config.valuesbar.showtext = false;
     }
-
   }
 
-  protected _updateValuesBar(hass: HomeAssistant): void { }
+  protected _updateValuesBar(_hass: HomeAssistant): void {}
 
-  protected _resetValuesBar(): void { }
+  protected _resetValuesBar(): void {}
 
   public get hasValuesBar(): boolean {
-    return (this._config.valuesbaractive === true);
+    return this._config.valuesbaractive === true;
   }
 
   public get nbdigitsValuesBar(): number {
@@ -219,7 +228,8 @@ export class FlexSliderCardConfigMngr {
     assertFlexSliderCardDigits(this._config.bubbles.digits);
 
     if (this._config.bubbles.digits === "auto") {
-      this._config.bubbles.nbdigits = this.step.toString().split(".")[1]?.length || 0; //_checkSlider should have been called before and set a default value for step if it was not defined by the user
+      this._config.bubbles.nbdigits =
+        this.step.toString().split(".")[1]?.length || 0; //_checkSlider should have been called before and set a default value for step if it was not defined by the user
     }
     if (this._config.bubbles.nbdigits == null) {
       this._config.bubbles.nbdigits = 0;
@@ -244,12 +254,12 @@ export class FlexSliderCardConfigMngr {
     }
   }
 
-  protected _updateBubbles(hass: HomeAssistant): void { }
+  protected _updateBubbles(_hass: HomeAssistant): void {}
 
-  protected _resetBubbles(): void { }
+  protected _resetBubbles(): void {}
 
   public get hasBubbles(): boolean {
-    return (this._config.bubblesactive === true);
+    return this._config.bubblesactive === true;
   }
 
   public get nbdigitsBubbles(): number {
@@ -277,9 +287,9 @@ export class FlexSliderCardConfigMngr {
     if (this._config.bubbles?.dragonly == null) {
       throw new Error("Drag only is not defined in config");
     }
-    return this._config.bubbles.dragonly;   
+    return this._config.bubbles.dragonly;
   }
-  
+
   /****************************************************/
   /* tick marks                                       */
   /****************************************************/
@@ -300,7 +310,8 @@ export class FlexSliderCardConfigMngr {
     assertFlexSliderCardDigits(this._config.ticks.digits);
 
     if (this._config.ticks.digits === "auto") {
-      this._config.ticks.nbdigits = this.step.toString().split(".")[1]?.length || 0;
+      this._config.ticks.nbdigits =
+        this.step.toString().split(".")[1]?.length || 0;
     }
     if (this._config.ticks.nbdigits == null) {
       this._config.ticks.nbdigits = 0;
@@ -327,12 +338,12 @@ export class FlexSliderCardConfigMngr {
     }
   }
 
-  protected _updateTicks(hass: HomeAssistant): void { }
+  protected _updateTicks(_hass: HomeAssistant): void {}
 
-  protected _resetTicks(): void { }
+  protected _resetTicks(): void {}
 
   public get hasTicks(): boolean {
-    return (this._config.ticksactive === true);
+    return this._config.ticksactive === true;
   }
 
   public get nbdigitsTicks(): number {
@@ -341,14 +352,14 @@ export class FlexSliderCardConfigMngr {
     }
     return this._config.ticks.nbdigits;
   }
-  
+
   public get majorticks(): number {
     if (this._config.ticks?.majorticks == null) {
       throw new Error("Major ticks is not defined in config");
     }
     return this._config.ticks.majorticks;
   }
-  
+
   public get minorticks(): number {
     if (this._config.ticks?.minorticks == null) {
       throw new Error("Minor ticks is not defined in config");
@@ -376,8 +387,14 @@ export class FlexSliderCardConfigMngr {
     assertOptionalString(this._config.reference.text, "reference.text");
     assertOptionalString(this._config.reference.unit, "reference.unit");
     assertOptionalBoolean(this._config.reference.bubble, "reference.bubble");
-    assertOptionalBoolean(this._config.reference.valuesbar, "reference.valuesbar");
-    assertOptionalBoolean(this._config.reference.valuesbartextlarge, "reference.valuesbartextlarge");
+    assertOptionalBoolean(
+      this._config.reference.valuesbar,
+      "reference.valuesbar"
+    );
+    assertOptionalBoolean(
+      this._config.reference.valuesbartextlarge,
+      "reference.valuesbartextlarge"
+    );
     if (this._config.reference.unit == null) {
       this._config.reference.unit = undefined;
     }
@@ -394,24 +411,34 @@ export class FlexSliderCardConfigMngr {
     } else if (this._config.reference.valuesbartextlarge == null) {
       this._config.reference.valuesbartextlarge = false;
     }
-    if (this._config.valuesbaractive === true && this._config.reference.valuesbar === true) {
-      throw new Error("Cannot use both entity values bar and reference values bar");
+    if (
+      this._config.valuesbaractive === true &&
+      this._config.reference.valuesbar === true
+    ) {
+      throw new Error(
+        "Cannot use both entity values bar and reference values bar"
+      );
     }
     if (!this._config.reference.entity) {
       return;
     }
 
     if (!isValidEntityId(this._config.reference.entity)) {
-      throw new Error("Invalid format for reference entity. Expected domain.object_id");
+      throw new Error(
+        "Invalid format for reference entity. Expected domain.object_id"
+      );
     }
 
     if (getEntityType(this._config.reference.entity) !== this.entitytype) {
-      const expectedDomains = this.entitytype === FlexSliderCardEntityType.TIME
-        ? "input_datetime"
-        : this.entitytype === FlexSliderCardEntityType.COVER
-          ? "cover"
-        : "number or input_number";
-      throw new Error(`Reference entity must use compatible domains. Expected: ${expectedDomains}`);
+      const expectedDomains =
+        this.entitytype === FlexSliderCardEntityType.TIME
+          ? "input_datetime"
+          : this.entitytype === FlexSliderCardEntityType.COVER
+            ? "cover"
+            : "number or input_number";
+      throw new Error(
+        `Reference entity must use compatible domains. Expected: ${expectedDomains}`
+      );
     }
 
     this._referenceEntity = new FlexSliderCardEntity(
@@ -437,7 +464,10 @@ export class FlexSliderCardConfigMngr {
   }
 
   public get hasReferenceValuesBarTextLarge(): boolean {
-    return this.hasReferenceValuesBar && this._config.reference?.valuesbartextlarge === true;
+    return (
+      this.hasReferenceValuesBar &&
+      this._config.reference?.valuesbartextlarge === true
+    );
   }
 
   public get referenceUnit(): string {
@@ -449,7 +479,10 @@ export class FlexSliderCardConfigMngr {
   /****************************************************/
 
   protected _checkAdaptiveState(): void {
-    assertOptionalBoolean(this._config.adaptivestateactive, "adaptivestateactive");
+    assertOptionalBoolean(
+      this._config.adaptivestateactive,
+      "adaptivestateactive"
+    );
     if (this._config.adaptivestateactive == null) {
       this._config.adaptivestateactive = false;
     }
@@ -470,16 +503,16 @@ export class FlexSliderCardConfigMngr {
 
     assertOptionalBoolean(
       this._config.adaptivestate.editablewhenlinkedinactive,
-      "adaptivestate.editablewhenlinkedinactive",
+      "adaptivestate.editablewhenlinkedinactive"
     );
     if (this._config.adaptivestate.editablewhenlinkedinactive == null) {
       this._config.adaptivestate.editablewhenlinkedinactive = false;
     }
   }
 
-  protected _updateAdaptiveState(hass: HomeAssistant): void { }
+  protected _updateAdaptiveState(_hass: HomeAssistant): void {}
 
-  protected _resetAdaptiveState(): void { }
+  protected _resetAdaptiveState(): void {}
 
   public get isAdaptative(): boolean {
     return this._config.adaptivestateactive === true;
@@ -494,7 +527,9 @@ export class FlexSliderCardConfigMngr {
 
   public get isEditableWhenLinkedInactive(): boolean {
     if (this._config.adaptivestate?.editablewhenlinkedinactive == null) {
-      throw new Error("Editable when linked inactive state is not defined in config");
+      throw new Error(
+        "Editable when linked inactive state is not defined in config"
+      );
     }
     return this._config.adaptivestate.editablewhenlinkedinactive;
   }
@@ -520,19 +555,27 @@ export class FlexSliderCardConfigMngr {
     }
     if (this.entitytype === FlexSliderCardEntityType.COVER) {
       if (this._config.min < 0 || this._config.min > 100) {
-        throw new Error(`Invalid cover range: min (${this._config.min}) must be between 0 and 100`);
+        throw new Error(
+          `Invalid cover range: min (${this._config.min}) must be between 0 and 100`
+        );
       }
       if (this._config.max < 0 || this._config.max > 100) {
-        throw new Error(`Invalid cover range: max (${this._config.max}) must be between 0 and 100`);
+        throw new Error(
+          `Invalid cover range: max (${this._config.max}) must be between 0 and 100`
+        );
       }
     }
 
     if (this._config.step <= 0) {
-      throw new Error(`Invalid step '${this._config.step}', expected a number > 0`);
+      throw new Error(
+        `Invalid step '${this._config.step}', expected a number > 0`
+      );
     }
 
     if (this._config.min > this._config.max) {
-      throw new Error(`Invalid range: min (${this._config.min}) cannot be greater than max (${this._config.max})`);
+      throw new Error(
+        `Invalid range: min (${this._config.min}) cannot be greater than max (${this._config.max})`
+      );
     }
 
     if (this._config.direction == null) {
@@ -558,7 +601,10 @@ export class FlexSliderCardConfigMngr {
     if (this._config.orientation === "horizontal") {
       assertOptionalNumber(this._config.horizontalwidth, "horizontalwidth");
       this._config.horizontalwidth ??= 90;
-      if (this._config.horizontalwidth < 10 || this._config.horizontalwidth > 100) {
+      if (
+        this._config.horizontalwidth < 10 ||
+        this._config.horizontalwidth > 100
+      ) {
         throw new Error("horizontalwidth must be between 10 and 100");
       }
       this._config.verticalheight = undefined;
@@ -567,16 +613,21 @@ export class FlexSliderCardConfigMngr {
       assertOptionalNumber(this._config.verticalheight, "verticalheight");
       if (this._config.verticalheight != null) {
         const minVerticalHeight = this.isCompact ? 1 : 2;
-        if (this._config.verticalheight < minVerticalHeight || this._config.verticalheight > 12) {
-          throw new Error(`verticalheight must be between ${minVerticalHeight} and 12`);
+        if (
+          this._config.verticalheight < minVerticalHeight ||
+          this._config.verticalheight > 12
+        ) {
+          throw new Error(
+            `verticalheight must be between ${minVerticalHeight} and 12`
+          );
         }
       }
     }
   }
 
-  protected _updateSlider(hass: HomeAssistant): void { }
+  protected _updateSlider(_hass: HomeAssistant): void {}
 
-  protected _resetSlider(): void { }
+  protected _resetSlider(): void {}
 
   public get min(): number {
     return this._config.min!;
@@ -641,10 +692,43 @@ export class FlexSliderCardConfigMngr {
     return this.isCompact ? 1 : 2;
   }
 
+  /**
+   * Whether the handle `index` has the warning color, when the handles are at `values`.
+   * `isChosenByUser`: the user is giving it a value that it may have.
+   */
+  public hasWarning(
+    index: number,
+    values: number[],
+    isChosenByUser = false
+  ): boolean {
+    const entity = this._entities[index];
+    return (
+      !(entity.hasValue() || (isChosenByUser && entity.isAvailable())) ||
+      isOutOfOrder(this._orderedValues(values), index)
+    );
+  }
+
+  /** The same, for the filled part between the handles `index - 1` and `index`. */
+  public hasWarningBefore(index: number, values: number[]): boolean {
+    return isCrossedBefore(this._orderedValues(values), index);
+  }
+
+  /** The values that must be in order. */
+  private _orderedValues(values: number[]): (number | undefined)[] {
+    if (this.handlesBehavior === "unconstrained") {
+      return [];
+    }
+    return this._entities.map((entity, index) =>
+      entity.sliderValue === undefined ? undefined : values[index]
+    );
+  }
+
   public get connect(): boolean[] {
     if (this.hasReference) {
       return [
-        ...this._config.entities!.map((handleConfig) => handleConfig.connectprevious!),
+        ...this._config.entities!.map(
+          (handleConfig) => handleConfig.connectprevious!
+        ),
         this._config.connectend!,
         false,
         false,
@@ -652,7 +736,9 @@ export class FlexSliderCardConfigMngr {
     }
 
     return [
-      ...this._config.entities!.map((handleConfig) => handleConfig.connectprevious!),
+      ...this._config.entities!.map(
+        (handleConfig) => handleConfig.connectprevious!
+      ),
       this._config.connectend!,
     ];
   }
@@ -692,30 +778,42 @@ export class FlexSliderCardConfigMngr {
     }
 
     // legacy entities configuration start
-    if (this._config.entity_min !== undefined && this._config.entity_max === undefined) {
+    if (
+      this._config.entity_min !== undefined &&
+      this._config.entity_max === undefined
+    ) {
       throw new Error("Cannot use 'entity_min' without 'entity_max'");
     }
 
-    if (this._config.entity_max !== undefined && this._config.entity_min === undefined) {
+    if (
+      this._config.entity_max !== undefined &&
+      this._config.entity_min === undefined
+    ) {
       throw new Error("Cannot use 'entity_max' without 'entity_min'");
     }
 
     if (this._config.entity_min !== undefined) {
       if (this._config.entities?.[0] !== undefined) {
-        throw new Error("Cannot use both 'entity_min/entity_max' and 'entities'");
+        throw new Error(
+          "Cannot use both 'entity_min/entity_max' and 'entities'"
+        );
       }
       setLegacyHandle(entities, 0, { entity: this._config.entity_min });
     }
 
     if (this._config.entity_max !== undefined) {
       if (this._config.entities?.[1] !== undefined) {
-        throw new Error("Cannot use both 'entity_min/entity_max' and 'entities'");
+        throw new Error(
+          "Cannot use both 'entity_min/entity_max' and 'entities'"
+        );
       }
       setLegacyHandle(entities, 1, { entity: this._config.entity_max });
     }
 
     if (hasEntityTextConflict(this._config)) {
-      throw new Error("Cannot use both legacy 'mintext/maxtext' and 'entities[].text'");
+      throw new Error(
+        "Cannot use both legacy 'mintext/maxtext' and 'entities[].text'"
+      );
     }
 
     const minText = getLegacyHandleText(this._config, 0);
@@ -734,7 +832,10 @@ export class FlexSliderCardConfigMngr {
     clearLegacyEntityTexts(this._config);
     // legacy entities configuration end
 
-    if (!Array.isArray(this._config.entities) || this._config.entities.length === 0) {
+    if (
+      !Array.isArray(this._config.entities) ||
+      this._config.entities.length === 0
+    ) {
       throw new Error("You need to define at least one entity in 'entities'");
     }
 
@@ -749,18 +850,25 @@ export class FlexSliderCardConfigMngr {
       assertOptionalString(handleConfig.text, this._getEntityTextLabel(index));
       assertOptionalBoolean(
         handleConfig.connectprevious,
-        this._getEntityConnectPreviousLabel(index),
+        this._getEntityConnectPreviousLabel(index)
       );
       if (handleConfig.connectprevious == null) {
         handleConfig.connectprevious = entityCount <= 1 ? true : index > 0;
       }
       if (!isValidEntityId(handleConfig.entity)) {
-        throw new Error(`Invalid format for ${entityLabel}. Expected domain.object_id`);
+        throw new Error(
+          `Invalid format for ${entityLabel}. Expected domain.object_id`
+        );
       }
-      return new FlexSliderCardEntity(handleConfig.entity, handleConfig.text ?? "");
+      return new FlexSliderCardEntity(
+        handleConfig.entity,
+        handleConfig.text ?? ""
+      );
     });
 
-    const uniqueEntityIds = new Set(this._entities.map((entity) => entity.entityId));
+    const uniqueEntityIds = new Set(
+      this._entities.map((entity) => entity.entityId)
+    );
     if (uniqueEntityIds.size !== this._entities.length) {
       throw new Error("Configured entities must be unique");
     }
@@ -809,9 +917,21 @@ export class FlexSliderCardConfigMngr {
     return this._referenceEntity;
   }
 
+  /** The place of each handle, then the two of the reference. A value never known is at `min`. */
+  public get sliderValues(): number[] {
+    const values = this._entities.map(
+      (entity) => entity.sliderValue ?? this.min
+    );
+    return this.hasReference
+      ? [...values, this.max, this.referenceEntity.sliderValue ?? this.min]
+      : values;
+  }
+
   public entitiesExist(): boolean {
-    return this._entities.every((entity) => entity.exists()) &&
-      (!this.hasReference || this.referenceEntity.exists());
+    return (
+      this._entities.every((entity) => entity.exists()) &&
+      (!this.hasReference || this.referenceEntity.exists())
+    );
   }
 
   public entitiesResetBaseline(): void {
@@ -825,8 +945,10 @@ export class FlexSliderCardConfigMngr {
   }
 
   public entitiesIsUpdated(): boolean {
-    return this._entities.some((entity) => entity.isUpdated()) ||
-      this._referenceEntity?.isUpdated() === true;
+    return (
+      this._entities.some((entity) => entity.isUpdated()) ||
+      this._referenceEntity?.isUpdated() === true
+    );
   }
 
   private _getEntityLabel(index: number): string {
@@ -840,5 +962,4 @@ export class FlexSliderCardConfigMngr {
   private _getEntityConnectPreviousLabel(index: number): string {
     return `Connect with previous for ${this._getEntityLabel(index)}`;
   }
-
 }

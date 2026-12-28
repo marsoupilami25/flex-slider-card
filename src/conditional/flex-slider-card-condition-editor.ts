@@ -19,18 +19,34 @@ import {
 type EditableConditionType = Condition["condition"];
 type ConditionPath = number[];
 
-const CONDITION_TYPE_OPTIONS: Array<{ value: EditableConditionType; label: string; icon: string }> = [
+const CONDITION_TYPE_OPTIONS: {
+  value: EditableConditionType;
+  label: string;
+  icon: string;
+}[] = [
   { value: "state", label: "State", icon: "mdi:state-machine" },
   { value: "numeric_state", label: "Numeric state", icon: "mdi:numeric" },
   { value: "time", label: "Time", icon: "mdi:calendar-clock" },
   { value: "screen", label: "Screen", icon: "mdi:responsive" },
-  { value: "view_columns", label: "View columns", icon: "mdi:view-column-outline" },
+  {
+    value: "view_columns",
+    label: "View columns",
+    icon: "mdi:view-column-outline",
+  },
   { value: "and", label: "AND", icon: "mdi:ampersand" },
   { value: "or", label: "OR", icon: "mdi:gate-or" },
   { value: "not", label: "Not", icon: "mdi:not-equal-variant" },
 ];
 
-const WEEKDAYS_SHORT = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+const WEEKDAYS_SHORT = [
+  "mon",
+  "tue",
+  "wed",
+  "thu",
+  "fri",
+  "sat",
+  "sun",
+] as const;
 const WEEKDAY_LABELS: Record<string, string> = {
   mon: "Monday",
   tue: "Tuesday",
@@ -50,11 +66,14 @@ type StateConditionFormData = Omit<StateCondition, "state" | "state_not"> & {
   invert: "false" | "true";
   state?: StateCondition["state"];
 };
-type ScreenConditionFormData = {
+interface ScreenConditionFormData {
   breakpoints: Breakpoint[];
-};
+}
 
-const ENTITY_SCHEMA: HaFormSchema = { name: "entity", selector: { entity: {} } };
+const ENTITY_SCHEMA: HaFormSchema = {
+  name: "entity",
+  selector: { entity: {} },
+};
 const STATE_VALUE_SCHEMA: HaFormSchema = {
   type: "grid",
   name: "",
@@ -91,15 +110,18 @@ const NUMERIC_STATE_THRESHOLD_SCHEMA: HaFormSchema = {
   ],
 };
 
-function getConditionAttributeSchema(entityId: string | undefined, hass?: HomeAssistant): HaFormSchema {
+function getConditionAttributeSchema(
+  entityId: string | undefined,
+  hass?: HomeAssistant
+): HaFormSchema {
   const attributeOptions = entityId
     ? Object.keys(hass?.states[entityId]?.attributes ?? {})
-      .filter((attribute) => !HIDDEN_CONDITION_ATTRIBUTES.has(attribute))
-      .map((attribute) => ({
-        value: attribute,
-        label: getAttributeLabel(attribute, entityId, hass),
-      }))
-      .sort((a, b) => a.label.localeCompare(b.label))
+        .filter((attribute) => !HIDDEN_CONDITION_ATTRIBUTES.has(attribute))
+        .map((attribute) => ({
+          value: attribute,
+          label: getAttributeLabel(attribute, entityId, hass),
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label))
     : [];
 
   return {
@@ -114,7 +136,11 @@ function getConditionAttributeSchema(entityId: string | undefined, hass?: HomeAs
   };
 }
 
-function getAttributeLabel(attribute: string, entityId: string, hass?: HomeAssistant): string {
+function getAttributeLabel(
+  attribute: string,
+  entityId: string,
+  hass?: HomeAssistant
+): string {
   const domain = entityId.split(".")[0];
   const localizeKeys = [
     `component.${domain}.entity_component._.state_attributes.${attribute}.name`,
@@ -134,7 +160,10 @@ function getAttributeLabel(attribute: string, entityId: string, hass?: HomeAssis
     .replace(/^\w/, (letter) => letter.toUpperCase());
 }
 
-function getStateConditionSchema(entityId: string | undefined, hass?: HomeAssistant): HaFormSchema[] {
+function getStateConditionSchema(
+  entityId: string | undefined,
+  hass?: HomeAssistant
+): HaFormSchema[] {
   return [
     ENTITY_SCHEMA,
     getConditionAttributeSchema(entityId, hass),
@@ -142,7 +171,10 @@ function getStateConditionSchema(entityId: string | undefined, hass?: HomeAssist
   ];
 }
 
-function getNumericStateConditionSchema(entityId: string | undefined, hass?: HomeAssistant): HaFormSchema[] {
+function getNumericStateConditionSchema(
+  entityId: string | undefined,
+  hass?: HomeAssistant
+): HaFormSchema[] {
   return [
     ENTITY_SCHEMA,
     getConditionAttributeSchema(entityId, hass),
@@ -179,7 +211,10 @@ const SCREEN_CONDITION_SCHEMA: HaFormSchema[] = [
           const value = BREAKPOINT_VALUES[BREAKPOINTS.indexOf(breakpoint)];
           return {
             value: breakpoint,
-            label: value === 0 ? "Mobile" : `${capitalize(breakpoint)} (${value}px and up)`,
+            label:
+              value === 0
+                ? "Mobile"
+                : `${capitalize(breakpoint)} (${value}px and up)`,
           };
         }),
       },
@@ -208,7 +243,7 @@ function getBreakpointCombinations(): Breakpoint[][] {
       ...combinations,
       ...combinations.map((combination) => [...combination, breakpoint]),
     ],
-    [[]],
+    [[]]
   ).filter((combination) => combination.length > 0);
 }
 
@@ -266,18 +301,17 @@ const MEDIA_QUERY_MAP = new Map(
   getBreakpointCombinations().map((breakpoints) => [
     computeBreakpointsKey(breakpoints),
     computeBreakpointsMediaQuery(breakpoints),
-  ]),
+  ])
 );
 const MEDIA_QUERY_REVERSE_MAP = new Map(
   [...MEDIA_QUERY_MAP.entries()].map(([key, value]) => [
     value,
     key.split("_").filter(Boolean) as Breakpoint[],
-  ]),
+  ])
 );
 
 @customElement("flex-slider-card-condition-editor")
 export class FlexSliderCardConditionEditor extends LitElement {
-
   /****************************************************/
   /* attributes                                       */
   /****************************************************/
@@ -334,7 +368,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
       position: relative;
       border: 1px solid var(--divider-color);
       border-radius: var(--ha-card-border-radius, 12px);
-      background: var(--card-background-color, var(--ha-card-background, white));
+      background: var(
+        --card-background-color,
+        var(--ha-card-background, white)
+      );
     }
 
     .condition-panel.nested {
@@ -441,7 +478,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
       border: 1px solid var(--divider-color);
       border-radius: 4px;
       padding: 8px;
-      background: var(--card-background-color, var(--ha-card-background, white));
+      background: var(
+        --card-background-color,
+        var(--ha-card-background, white)
+      );
       color: var(--primary-text-color);
       font: inherit;
     }
@@ -501,7 +541,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
       padding: 0;
       border: 1px solid var(--divider-color);
       border-radius: 8px;
-      background: var(--card-background-color, var(--ha-card-background, white));
+      background: var(
+        --card-background-color,
+        var(--ha-card-background, white)
+      );
       box-shadow: var(--ha-card-box-shadow, 0 2px 4px 0 rgba(0, 0, 0, 0.16));
       overflow: hidden;
     }
@@ -566,7 +609,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
       min-width: 220px;
       border: 1px solid var(--divider-color);
       border-radius: 8px;
-      background: var(--card-background-color, var(--ha-card-background, white));
+      background: var(
+        --card-background-color,
+        var(--ha-card-background, white)
+      );
       box-shadow: var(--ha-card-box-shadow, 0 2px 4px 0 rgba(0, 0, 0, 0.16));
       overflow: hidden;
     }
@@ -596,9 +642,9 @@ export class FlexSliderCardConditionEditor extends LitElement {
     this._clearTestingResults();
   }
 
-  protected override render(): TemplateResult {
+  protected override render(): TemplateResult | typeof nothing {
     if (!this.hass) {
-      return html``;
+      return nothing;
     }
 
     const conditions = this.conditions ?? [];
@@ -617,13 +663,18 @@ export class FlexSliderCardConditionEditor extends LitElement {
   /* Private methods - rendering                      */
   /****************************************************/
 
-  private _renderCondition(condition: Condition, path: ConditionPath, nested: boolean): TemplateResult {
+  private _renderCondition(
+    condition: Condition,
+    path: ConditionPath,
+    nested: boolean
+  ): TemplateResult {
     const option = this._getConditionTypeOption(condition.condition);
     const pathKey = this._getPathKey(path);
     const isActionMenuOpen = this._openActionMenuPath === pathKey;
-    const isOpen = this._openConditionPaths === undefined
-      ? !nested && (this.conditions?.length ?? 0) === 1
-      : this._openConditionPaths.includes(pathKey);
+    const isOpen =
+      this._openConditionPaths === undefined
+        ? !nested && (this.conditions?.length ?? 0) === 1
+        : this._openConditionPaths.includes(pathKey);
     const testingResult = this._testingResults[pathKey];
 
     return html`
@@ -632,16 +683,21 @@ export class FlexSliderCardConditionEditor extends LitElement {
         ?open=${isOpen}
         @toggle=${(ev: Event) => this._handleConditionToggle(ev, path)}
       >
-        ${testingResult === undefined
-          ? nothing
-          : html`
-              <div class="testing ${testingResult ? "pass" : "error"}">
-                ${testingResult ? "Condition passes" : "Condition does not pass"}
-              </div>
-            `}
+        ${
+          testingResult === undefined
+            ? nothing
+            : html`
+                <div class="testing ${testingResult ? "pass" : "error"}">
+                  ${testingResult ? "Condition passes" : "Condition does not pass"}
+                </div>
+              `
+        }
         <summary class="condition-summary">
           <ha-icon class="condition-chevron" icon="mdi:chevron-right"></ha-icon>
-          <ha-icon class="condition-leading-icon" .icon=${option.icon}></ha-icon>
+          <ha-icon
+            class="condition-leading-icon"
+            .icon=${option.icon}
+          ></ha-icon>
           <h3 class="condition-title">${option.label}</h3>
           <span class="condition-actions" @click=${this._stopPropagation}>
             <button
@@ -652,32 +708,50 @@ export class FlexSliderCardConditionEditor extends LitElement {
             >
               <ha-icon icon="mdi:dots-vertical"></ha-icon>
             </button>
-            ${isActionMenuOpen
-              ? html`
-                  <div class="action-menu">
-                    <button type="button" @click=${() => this._testCondition(path)}>
-                      <ha-icon icon="mdi:flask"></ha-icon>
-                      <span>Test</span>
-                    </button>
-                    <button type="button" @click=${() => this._duplicateCondition(path)}>
-                      <ha-icon icon="mdi:content-duplicate"></ha-icon>
-                      <span>Duplicate</span>
-                    </button>
-                    <button type="button" @click=${() => this._copyCondition(path)}>
-                      <ha-icon icon="mdi:content-copy"></ha-icon>
-                      <span>Copy</span>
-                    </button>
-                    <button type="button" @click=${() => this._cutCondition(path)}>
-                      <ha-icon icon="mdi:content-cut"></ha-icon>
-                      <span>Cut</span>
-                    </button>
-                    <button class="danger" type="button" @click=${() => this._removeCondition(path)}>
-                      <ha-icon icon="mdi:delete"></ha-icon>
-                      <span>Delete</span>
-                    </button>
-                  </div>
-                `
-              : nothing}
+            ${
+              isActionMenuOpen
+                ? html`
+                    <div class="action-menu">
+                      <button
+                        type="button"
+                        @click=${() => this._testCondition(path)}
+                      >
+                        <ha-icon icon="mdi:flask"></ha-icon>
+                        <span>Test</span>
+                      </button>
+                      <button
+                        type="button"
+                        @click=${() => this._duplicateCondition(path)}
+                      >
+                        <ha-icon icon="mdi:content-duplicate"></ha-icon>
+                        <span>Duplicate</span>
+                      </button>
+                      <button
+                        type="button"
+                        @click=${() => this._copyCondition(path)}
+                      >
+                        <ha-icon icon="mdi:content-copy"></ha-icon>
+                        <span>Copy</span>
+                      </button>
+                      <button
+                        type="button"
+                        @click=${() => this._cutCondition(path)}
+                      >
+                        <ha-icon icon="mdi:content-cut"></ha-icon>
+                        <span>Cut</span>
+                      </button>
+                      <button
+                        class="danger"
+                        type="button"
+                        @click=${() => this._removeCondition(path)}
+                      >
+                        <ha-icon icon="mdi:delete"></ha-icon>
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  `
+                : nothing
+            }
           </span>
         </summary>
         <div class="condition-content">
@@ -687,7 +761,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
     `;
   }
 
-  private _renderConditionFields(condition: Condition, path: ConditionPath): TemplateResult {
+  private _renderConditionFields(
+    condition: Condition,
+    path: ConditionPath
+  ): TemplateResult {
     switch (condition.condition) {
       case "numeric_state":
         return this._renderNumericStateCondition(condition, path);
@@ -707,7 +784,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
     }
   }
 
-  private _renderAddConditionMenu(parentPath: ConditionPath, label: string): TemplateResult {
+  private _renderAddConditionMenu(
+    parentPath: ConditionPath,
+    label: string
+  ): TemplateResult {
     return html`
       <details class="add-menu">
         <summary>
@@ -715,28 +795,32 @@ export class FlexSliderCardConditionEditor extends LitElement {
           <span>${label}</span>
         </summary>
         <div class="add-menu-panel">
-          ${this._clipboard
-            ? html`
-                <button
-                  class="add-menu-item"
-                  type="button"
-                  @click=${(ev: Event) => this._pasteConditionFromMenu(ev, parentPath)}
-                >
-                  <ha-icon icon="mdi:content-paste"></ha-icon>
-                  <span>Paste</span>
-                </button>
-              `
-            : nothing}
-          ${CONDITION_TYPE_OPTIONS.map((option) => html`
-            <button
-              class="add-menu-item"
-              type="button"
-              @click=${(ev: Event) => this._addConditionFromMenu(ev, parentPath, option.value)}
-            >
-              <ha-icon .icon=${option.icon}></ha-icon>
-              <span>${option.label}</span>
-            </button>
-          `)}
+          ${
+            this._clipboard
+              ? html`
+                  <button
+                    class="add-menu-item"
+                    type="button"
+                    @click=${(ev: Event) => this._pasteConditionFromMenu(ev, parentPath)}
+                  >
+                    <ha-icon icon="mdi:content-paste"></ha-icon>
+                    <span>Paste</span>
+                  </button>
+                `
+              : nothing
+          }
+          ${CONDITION_TYPE_OPTIONS.map(
+            (option) => html`
+              <button
+                class="add-menu-item"
+                type="button"
+                @click=${(ev: Event) => this._addConditionFromMenu(ev, parentPath, option.value)}
+              >
+                <ha-icon .icon=${option.icon}></ha-icon>
+                <span>${option.label}</span>
+              </button>
+            `
+          )}
         </div>
       </details>
     `;
@@ -746,7 +830,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
   /* Private methods - condition type rendering       */
   /****************************************************/
 
-  private _renderStateCondition(condition: StateCondition, path: ConditionPath): TemplateResult {
+  private _renderStateCondition(
+    condition: StateCondition,
+    path: ConditionPath
+  ): TemplateResult {
     const mode = condition.state_not != null ? "state_not" : "state";
     const value = mode === "state_not" ? condition.state_not : condition.state;
     const data: StateConditionFormData = {
@@ -768,7 +855,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
     `;
   }
 
-  private _renderNumericStateCondition(condition: NumericStateCondition, path: ConditionPath): TemplateResult {
+  private _renderNumericStateCondition(
+    condition: NumericStateCondition,
+    path: ConditionPath
+  ): TemplateResult {
     return html`
       <ha-form
         .hass=${this.hass}
@@ -780,7 +870,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
     `;
   }
 
-  private _renderTimeCondition(condition: TimeCondition, path: ConditionPath): TemplateResult {
+  private _renderTimeCondition(
+    condition: TimeCondition,
+    path: ConditionPath
+  ): TemplateResult {
     return html`
       <ha-form
         .hass=${this.hass}
@@ -792,7 +885,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
     `;
   }
 
-  private _renderScreenCondition(condition: ScreenCondition, path: ConditionPath): TemplateResult {
+  private _renderScreenCondition(
+    condition: ScreenCondition,
+    path: ConditionPath
+  ): TemplateResult {
     const data: ScreenConditionFormData = {
       breakpoints: this._getBreakpointsFromMediaQuery(condition.media_query),
     };
@@ -808,7 +904,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
     `;
   }
 
-  private _renderViewColumnsCondition(condition: ViewColumnsCondition, path: ConditionPath): TemplateResult {
+  private _renderViewColumnsCondition(
+    condition: ViewColumnsCondition,
+    path: ConditionPath
+  ): TemplateResult {
     return html`
       <ha-form
         .hass=${this.hass}
@@ -820,14 +919,23 @@ export class FlexSliderCardConditionEditor extends LitElement {
     `;
   }
 
-  private _renderLogicalCondition(condition: AndCondition | OrCondition | NotCondition, path: ConditionPath): TemplateResult {
+  private _renderLogicalCondition(
+    condition: AndCondition | OrCondition | NotCondition,
+    path: ConditionPath
+  ): TemplateResult {
     const conditions = condition.conditions ?? [];
 
     return html`
       <div class="nested-conditions">
-        ${conditions.length === 0
-          ? html`<p class="section-description">No nested condition configured.</p>`
-          : conditions.map((nestedCondition, index) => this._renderCondition(nestedCondition, [...path, index], true))}
+        ${
+          conditions.length === 0
+            ? html`<p class="section-description">
+                No nested condition configured.
+              </p>`
+            : conditions.map((nestedCondition, index) =>
+                this._renderCondition(nestedCondition, [...path, index], true)
+              )
+        }
         ${this._renderAddConditionMenu(path, "Add nested condition")}
       </div>
     `;
@@ -837,7 +945,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
   /* Private methods - form updates                   */
   /****************************************************/
 
-  private _handleStateConditionChanged(ev: CustomEvent, path: ConditionPath): void {
+  private _handleStateConditionChanged(
+    ev: CustomEvent,
+    path: ConditionPath
+  ): void {
     ev.stopPropagation();
     const data = ev.detail.value as StateConditionFormData;
     const stateValue = data.state;
@@ -845,32 +956,47 @@ export class FlexSliderCardConditionEditor extends LitElement {
       condition: "state",
       entity: this._emptyToUndefined(data.entity),
       attribute: this._emptyToUndefined(data.attribute),
-      state: data.invert === "false" ? stateValue ?? "" : undefined,
-      state_not: data.invert === "true" ? stateValue ?? "" : undefined,
+      state: data.invert === "false" ? (stateValue ?? "") : undefined,
+      state_not: data.invert === "true" ? (stateValue ?? "") : undefined,
     };
 
     this._replaceCondition(path, this._cleanStateCondition(nextCondition));
   }
 
-  private _handleNumericStateConditionChanged(ev: CustomEvent, path: ConditionPath): void {
+  private _handleNumericStateConditionChanged(
+    ev: CustomEvent,
+    path: ConditionPath
+  ): void {
     ev.stopPropagation();
     const data = ev.detail.value as NumericStateCondition;
-    this._replaceCondition(path, this._cleanNumericStateCondition({
-      ...data,
-      condition: "numeric_state",
-    }));
+    this._replaceCondition(
+      path,
+      this._cleanNumericStateCondition({
+        ...data,
+        condition: "numeric_state",
+      })
+    );
   }
 
-  private _handleTimeConditionChanged(ev: CustomEvent, path: ConditionPath): void {
+  private _handleTimeConditionChanged(
+    ev: CustomEvent,
+    path: ConditionPath
+  ): void {
     ev.stopPropagation();
     const data = ev.detail.value as TimeCondition;
-    this._replaceCondition(path, this._cleanTimeCondition({
-      ...data,
-      condition: "time",
-    }));
+    this._replaceCondition(
+      path,
+      this._cleanTimeCondition({
+        ...data,
+        condition: "time",
+      })
+    );
   }
 
-  private _handleScreenConditionChanged(ev: CustomEvent, path: ConditionPath): void {
+  private _handleScreenConditionChanged(
+    ev: CustomEvent,
+    path: ConditionPath
+  ): void {
     ev.stopPropagation();
     const data = ev.detail.value as ScreenConditionFormData;
     this._replaceCondition(path, {
@@ -879,13 +1005,19 @@ export class FlexSliderCardConditionEditor extends LitElement {
     });
   }
 
-  private _handleViewColumnsConditionChanged(ev: CustomEvent, path: ConditionPath): void {
+  private _handleViewColumnsConditionChanged(
+    ev: CustomEvent,
+    path: ConditionPath
+  ): void {
     ev.stopPropagation();
     const data = ev.detail.value as ViewColumnsCondition;
-    this._replaceCondition(path, this._cleanViewColumnsCondition({
-      ...data,
-      condition: "view_columns",
-    }));
+    this._replaceCondition(
+      path,
+      this._cleanViewColumnsCondition({
+        ...data,
+        condition: "view_columns",
+      })
+    );
   }
 
   private _computeStateLabel = (schema: HaFormSchema): string => {
@@ -974,14 +1106,19 @@ export class FlexSliderCardConditionEditor extends LitElement {
     this._openActionMenuPath = undefined;
 
     const timeout = window.setTimeout(() => {
-      const { [pathKey]: _testingResult, ...nextTestingResults } = this._testingResults;
+      const { [pathKey]: _testingResult, ...nextTestingResults } =
+        this._testingResults;
       this._testingResults = nextTestingResults;
       this._testingTimeouts.delete(pathKey);
     }, 2500);
     this._testingTimeouts.set(pathKey, timeout);
   }
 
-  private _addConditionFromMenu(ev: Event, parentPath: ConditionPath, type: EditableConditionType): void {
+  private _addConditionFromMenu(
+    ev: Event,
+    parentPath: ConditionPath,
+    type: EditableConditionType
+  ): void {
     const menu = (ev.currentTarget as HTMLElement).closest("details");
     if (menu) {
       menu.open = false;
@@ -1000,11 +1137,17 @@ export class FlexSliderCardConditionEditor extends LitElement {
     this._insertCondition(parentPath, structuredClone(this._clipboard));
   }
 
-  private _addCondition(parentPath: ConditionPath, type: EditableConditionType): void {
+  private _addCondition(
+    parentPath: ConditionPath,
+    type: EditableConditionType
+  ): void {
     this._insertCondition(parentPath, this._createDefaultCondition(type));
   }
 
-  private _insertCondition(parentPath: ConditionPath, condition: Condition): void {
+  private _insertCondition(
+    parentPath: ConditionPath,
+    condition: Condition
+  ): void {
     const conditions = this._cloneConditions();
     let newConditionPath: ConditionPath;
 
@@ -1030,7 +1173,9 @@ export class FlexSliderCardConditionEditor extends LitElement {
 
   private _duplicateCondition(path: ConditionPath): void {
     const conditions = this._cloneConditions();
-    const condition = structuredClone(this._getConditionAtPath(conditions, path));
+    const condition = structuredClone(
+      this._getConditionAtPath(conditions, path)
+    );
     const parentConditions = this._getParentConditionsAtPath(conditions, path);
     parentConditions.splice(path[path.length - 1] + 1, 0, condition);
     this._openActionMenuPath = undefined;
@@ -1039,13 +1184,17 @@ export class FlexSliderCardConditionEditor extends LitElement {
 
   private _copyCondition(path: ConditionPath): void {
     const conditions = this._cloneConditions();
-    this._clipboard = structuredClone(this._getConditionAtPath(conditions, path));
+    this._clipboard = structuredClone(
+      this._getConditionAtPath(conditions, path)
+    );
     this._openActionMenuPath = undefined;
   }
 
   private _cutCondition(path: ConditionPath): void {
     const conditions = this._cloneConditions();
-    this._clipboard = structuredClone(this._getConditionAtPath(conditions, path));
+    this._clipboard = structuredClone(
+      this._getConditionAtPath(conditions, path)
+    );
     const parentConditions = this._getParentConditionsAtPath(conditions, path);
     parentConditions.splice(path[path.length - 1], 1);
     this._openActionMenuPath = undefined;
@@ -1065,14 +1214,21 @@ export class FlexSliderCardConditionEditor extends LitElement {
   /* Private methods - conditions updates             */
   /****************************************************/
 
-  private _changeConditionType(path: ConditionPath, type: EditableConditionType): void {
+  private _changeConditionType(
+    path: ConditionPath,
+    type: EditableConditionType
+  ): void {
     const conditions = this._cloneConditions();
     const parentConditions = this._getParentConditionsAtPath(conditions, path);
-    parentConditions[path[path.length - 1]] = this._createDefaultCondition(type);
+    parentConditions[path[path.length - 1]] =
+      this._createDefaultCondition(type);
     this._emitConditionsChanged(conditions);
   }
 
-  private _replaceCondition(path: ConditionPath, nextCondition: Condition): void {
+  private _replaceCondition(
+    path: ConditionPath,
+    nextCondition: Condition
+  ): void {
     const conditions = this._cloneConditions();
     const parentConditions = this._getParentConditionsAtPath(conditions, path);
     parentConditions[path[path.length - 1]] = nextCondition;
@@ -1086,7 +1242,8 @@ export class FlexSliderCardConditionEditor extends LitElement {
   private _toggleActionMenu(ev: Event, path: ConditionPath): void {
     ev.stopPropagation();
     const pathKey = this._getPathKey(path);
-    this._openActionMenuPath = this._openActionMenuPath === pathKey ? undefined : pathKey;
+    this._openActionMenuPath =
+      this._openActionMenuPath === pathKey ? undefined : pathKey;
   }
 
   private _handleConditionToggle(ev: Event, path: ConditionPath): void {
@@ -1101,8 +1258,9 @@ export class FlexSliderCardConditionEditor extends LitElement {
       this._openConditionPaths = this._getPathKeysWithAncestors(path);
       this._openActionMenuPath = undefined;
     } else if (this._openConditionPaths?.includes(pathKey)) {
-      this._openConditionPaths = this._openConditionPaths.filter((openPathKey) =>
-        openPathKey !== pathKey && !openPathKey.startsWith(`${pathKey}.`)
+      this._openConditionPaths = this._openConditionPaths.filter(
+        (openPathKey) =>
+          openPathKey !== pathKey && !openPathKey.startsWith(`${pathKey}.`)
       );
     }
   }
@@ -1117,11 +1275,13 @@ export class FlexSliderCardConditionEditor extends LitElement {
 
   private _emitConditionsChanged(conditions: Condition[]): void {
     this._clearTestingResults();
-    this.dispatchEvent(new CustomEvent("conditions-changed", {
-      bubbles: true,
-      composed: true,
-      detail: { conditions },
-    }));
+    this.dispatchEvent(
+      new CustomEvent("conditions-changed", {
+        bubbles: true,
+        composed: true,
+        detail: { conditions },
+      })
+    );
   }
 
   private _clearTestingResults(): void {
@@ -1144,7 +1304,10 @@ export class FlexSliderCardConditionEditor extends LitElement {
     return path.map((_, index) => this._getPathKey(path.slice(0, index + 1)));
   }
 
-  private _getConditionAtPath(conditions: Condition[], path: ConditionPath): Condition {
+  private _getConditionAtPath(
+    conditions: Condition[],
+    path: ConditionPath
+  ): Condition {
     let currentConditions = conditions;
     let currentCondition: Condition | undefined;
 
@@ -1154,7 +1317,7 @@ export class FlexSliderCardConditionEditor extends LitElement {
         throw new Error("Condition path is invalid");
       }
       currentConditions = this._isLogicalCondition(currentCondition)
-        ? currentCondition.conditions ?? []
+        ? (currentCondition.conditions ?? [])
         : [];
     }
 
@@ -1164,12 +1327,18 @@ export class FlexSliderCardConditionEditor extends LitElement {
     return currentCondition;
   }
 
-  private _getParentConditionsAtPath(conditions: Condition[], path: ConditionPath): Condition[] {
+  private _getParentConditionsAtPath(
+    conditions: Condition[],
+    path: ConditionPath
+  ): Condition[] {
     if (path.length === 1) {
       return conditions;
     }
 
-    const parentCondition = this._getConditionAtPath(conditions, path.slice(0, -1));
+    const parentCondition = this._getConditionAtPath(
+      conditions,
+      path.slice(0, -1)
+    );
     if (!this._isLogicalCondition(parentCondition)) {
       throw new Error("Condition parent is not logical");
     }
@@ -1194,19 +1363,29 @@ export class FlexSliderCardConditionEditor extends LitElement {
       case "and":
       case "or":
       case "not":
-        return { condition: type, conditions: [] } as AndCondition | OrCondition | NotCondition;
+        return { condition: type, conditions: [] } as
+          AndCondition | OrCondition | NotCondition;
       case "state":
       default:
         return { condition: "state", entity: "", state: "" };
     }
   }
 
-  private _isLogicalCondition(condition: Condition): condition is AndCondition | OrCondition | NotCondition {
-    return condition.condition === "and" || condition.condition === "or" || condition.condition === "not";
+  private _isLogicalCondition(
+    condition: Condition
+  ): condition is AndCondition | OrCondition | NotCondition {
+    return (
+      condition.condition === "and" ||
+      condition.condition === "or" ||
+      condition.condition === "not"
+    );
   }
 
   private _getConditionTypeOption(type: EditableConditionType) {
-    return CONDITION_TYPE_OPTIONS.find((option) => option.value === type) ?? CONDITION_TYPE_OPTIONS[0];
+    return (
+      CONDITION_TYPE_OPTIONS.find((option) => option.value === type) ??
+      CONDITION_TYPE_OPTIONS[0]
+    );
   }
 
   private _emptyToUndefined(value: string | undefined): string | undefined {
@@ -1232,7 +1411,9 @@ export class FlexSliderCardConditionEditor extends LitElement {
     return nextCondition;
   }
 
-  private _cleanNumericStateCondition(condition: NumericStateCondition): NumericStateCondition {
+  private _cleanNumericStateCondition(
+    condition: NumericStateCondition
+  ): NumericStateCondition {
     const nextCondition: NumericStateCondition = {
       ...condition,
       entity: this._emptyToUndefined(condition.entity),
@@ -1278,7 +1459,9 @@ export class FlexSliderCardConditionEditor extends LitElement {
     return nextCondition;
   }
 
-  private _cleanViewColumnsCondition(condition: ViewColumnsCondition): ViewColumnsCondition {
+  private _cleanViewColumnsCondition(
+    condition: ViewColumnsCondition
+  ): ViewColumnsCondition {
     const nextCondition: ViewColumnsCondition = {
       ...condition,
       min: this._emptyNumberToUndefined(condition.min),
@@ -1295,12 +1478,16 @@ export class FlexSliderCardConditionEditor extends LitElement {
     return nextCondition;
   }
 
-  private _emptyNumberToUndefined<T extends string | number | undefined>(value: T): T | undefined {
+  private _emptyNumberToUndefined<T extends string | number | undefined>(
+    value: T
+  ): T | undefined {
     return value === "" ? undefined : value;
   }
 
-  private _getBreakpointsFromMediaQuery(mediaQuery: string | undefined): Breakpoint[] {
-    return mediaQuery ? MEDIA_QUERY_REVERSE_MAP.get(mediaQuery) ?? [] : [];
+  private _getBreakpointsFromMediaQuery(
+    mediaQuery: string | undefined
+  ): Breakpoint[] {
+    return mediaQuery ? (MEDIA_QUERY_REVERSE_MAP.get(mediaQuery) ?? []) : [];
   }
 
   private _getMediaQueryFromBreakpoints(breakpoints: Breakpoint[]): string {

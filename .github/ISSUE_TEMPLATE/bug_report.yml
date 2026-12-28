@@ -1,0 +1,88 @@
+name: Bug report
+description: The card does not work as described
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report it. A question about the setup
+        goes to [Discussions](https://github.com/marsoupilami25/flex-slider-card/discussions/categories/q-a).
+        Please check first that it is not [already reported](https://github.com/marsoupilami25/flex-slider-card/issues?q=is%3Aissue).
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you got, and what you expected instead. A screenshot helps.
+    validations:
+      required: true
+
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Configuration of the card
+      description: |
+        Its YAML: in the editor of the card, menu ⋮ > Edit in YAML. The shortest
+        one that shows the problem is the best.
+      render: yaml
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      placeholder: |
+        1. The slider is at 20...
+        2. Move the handle to 25...
+        3. ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Flex Slider Card version
+      description: In HACS, or in the console of the browser.
+      placeholder: 3.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: ha-version
+    attributes:
+      label: Home Assistant version
+      description: Settings > About.
+      placeholder: 2026.12.0
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Windows, or the Home Assistant app on Android...
+    validations:
+      required: true
+
+  - type: textarea
+    id: entities
+    attributes:
+      label: Entities
+      description: |
+        Developer tools > States: the state and the attributes of the entities
+        of the card (min, max, step, unit...).
+      render: yaml
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Errors in the console of the browser
+      description: On a computer, F12 > Console.
+      render: text
+
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: For example the theme, card-mod, or another card that contains this one.

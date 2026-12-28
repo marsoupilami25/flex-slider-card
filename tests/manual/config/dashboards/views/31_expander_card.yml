@@ -1,0 +1,74 @@
+type: masonry
+title: Expander Card
+path: expander-card
+cards:
+  - type: vertical-stack
+    cards:
+      - type: entities
+        entities:
+          - input_number.inputnumbertest1
+          - input_number.inputnumbertest2
+        show_header_toggle: true
+        state_color: false
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          The card inside [Expander Card](https://github.com/MelleD/lovelace-expander-card), which must be installed. Expander Card adds the option *disabled* to the cards that it contains: *true* when it is closed, *false* when it is open.
+
+          At the start, the handles Test1 and Test2 are at 19 and 23.
+
+          ### Names
+
+          | Label | Meaning |
+          |:--|:--|
+          | **Open** | an expander that is open at the start |
+          | **Closed** | an expander that is closed at the start |
+          | **In an expander** | the card, inside this expander |
+          | **disabled: false** | the card alone, with this option in its configuration |
+
+          ### Expected
+
+          - No card shows an error message about *disabled*.
+          - **Open**: the card shows its slider. Move a handle: Test1 or Test2 follows.
+          - Close it, then open it again: the card disappears, then comes back with the same values, and the handles still move.
+          - **Closed**: only its title shows. Open it: the card is there, with its whole slider.
+          - **disabled: false**: it looks like the two others.
+  - type: custom:expander-card
+    title: Open
+    expanded: true
+    cards:
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 10
+        max: 40
+        name: In an expander | Std
+        valuesbaractive: true
+        bubblesactive: true
+  - type: custom:expander-card
+    title: Closed
+    expanded: false
+    cards:
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 10
+        max: 40
+        name: In an expander | Cmp
+        format: compact
+        valuesbaractive: true
+        bubblesactive: true
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 10
+    max: 40
+    name: "disabled: false"
+    disabled: false
+    valuesbaractive: true
+    bubblesactive: true

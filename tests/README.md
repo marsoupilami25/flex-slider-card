@@ -1,83 +1,106 @@
-In this folder are views to test the custom card.
+# Tests
 
-You need to create the following entities:
-- `input_number.inputnumbertest1`
-- `input_number.inputnumbertest2`
-- `input_number.inputnumbertest3`
-- `input_number.inputnumbertest4`
-- `input_number.inputnumbertestref`
-- `input_datetime.inputheuretestmin`
-- `input_datetime.inputheuretestmax`
-- `cover.volettest`
+| Folder | Tests | How to run them |
+|---|---|---|
+| `component/` | the card in Chromium, used with a real mouse | `npm run test:component` |
+| `unit/` | the logic, without browser | `npm run test:unit` |
+| `visual/` | an image of each view, compared with its reference | `npm run test:visual` |
+| `lint/` | ESLint, Prettier and the types | `npm run test:lint` |
+| [manual/](manual/README.md) | views checked by eye in a test Home Assistant | [manual/README.md](manual/README.md) |
 
-The `input_datetime` test entities must be configured as time-only:
-- `has_date: false`
-- `has_time: true`
+They all use the same views, `manual/config/dashboards/views/`, or the same
+entities.
 
-Create the views copy/pasting the yaml in the yaml editor
+## Automatic tests
 
-Test files are prefixed to keep a stable directory order:
-- horizontal tests first, then vertical tests
-- `sections` before `masonry`
-- base tests, then `bubbles`, then `ticks`, then `bubbles + ticks`
+Once, after `npm ci`, download the browser:
 
-Short labels are used in card titles to keep them readable in narrow layouts.
+```bash
+npx playwright install chromium-headless-shell
+```
 
-Abbreviation legend:
-- `Std`: standard format
-- `Cmp`: compact format
-- `no tit.`: without title
-- `VB`: values bar enabled
-- no `VB` or `VB2` label: values bar disabled
-- `VB2`: values bar with `digits: manual` and `nbdigits: 2`
-- `Ref`: reference entity enabled
-- `RefVB`: reference entity displayed in the values bar
-- `RefVB2`: reference entity displayed in a large values bar with `valuesbartextlarge: true`
-- `CEnd`: `connectend` enabled
-- `Bul`: bubbles enabled
-- `Bul+Tk`: bubbles and ticks enabled
-- `Bul vis.`: bubble visibility test
-- `Ref tip`: reference entity bubble tooltip enabled
-- `Tk`: ticks enabled
-- `4/1`, `5/2`, `6/3`, etc.: `majorticks` / `minorticks`
-- `inum`: `input_number` case
-- `num`: `number` domain case
-- `time`: `input_datetime` case
-- `g off`: no explicit grid sizing
-- `rA`: rows auto
-- `r1`, `r2`, `r3`: grid rows `1`, `2`, `3`
-- `hA`: automatic height
-- `h1`, `h2`, `h3`: forced vertical height `1`, `2`, `3`
-- `d0`, `d1`, `d2`: manual digits `0`, `1`, `2`
-- `unit`: custom unit display test
-- `W40`, `W50`, `W90`, `W100`: horizontal width percentage
-- `RTL`: right-to-left direction
-- `HB`: handles behavior test
-- `AS`: adaptive state enabled
-- `AS ctx`: adaptive state condition without an explicit `entity`; it is evaluated against the first configured slider entity
-- `disabled`: adaptive state condition is false and the slider is not editable
-- `editable`: adaptive state condition is false but `editablewhenlinkedinactive` allows slider edits
-- `vlay`: vertical layout
-- `std`: standard vertical layout
-- `mir`: mirrored vertical layout
-- `on`: enabled / always visible
-- `drag`: visible during drag only
-- `mod`: `card_mod` styling test
-- `slider`: slider styling target
-- `tip`: bubble tooltip styling target
+On a new Linux, add `--with-deps` to install the system libraries too.
 
-Focused views are also available for specific options:
-- `06_horizontal_masonry_horizontalwidth.yml`
-- `07_horizontal_masonry_card_mod.yml`
-- `09_horizontal_masonry_bubbles_dragonly.yml`
-- `12_horizontal_masonry_handlesbehavior.yml`
-- `18_vertical_masonry_verticallayout.yml`
-- `22_vertical_masonry_handlesbehavior.yml`
-- `23_adaptive_state.yml`
-- `30_shutter`
+| Command | What it does |
+|---|---|
+| `npm test` | runs `component` and `unit` |
+| `npm run test:coverage` | the same, and shows the code that no test reaches (details in `coverage/index.html`) |
+| `npm run typecheck` | checks the types of the card and of the tests |
 
-`07_horizontal_masonry_card_mod.yml` requires `card-mod` to be installed in the test environment.
+In VS Code, the **Testing** tab shows the four groups, with the extension
+[Vitest](https://marketplace.visualstudio.com/items?itemName=vitest.explorer).
 
-`30_shutter` requires `enhanced-shutter-card` to be installed in the test environment and uses `cover.volettest`.
+GitHub runs them on each pull request ([tests.yml](../.github/workflows/tests.yml)).
+When the visual tests fail there, the images that differ are in the page of the
+run, section *Artifacts*.
 
-Warning: two entities from `number` domain are used: `number.bureaucontrole_chauffagetempcftmin` and `number.bureaucontrole_chauffagetempcftmax`. They are used to test the `number` domain is working well but should be replaced by existing entities from `number` domain in the test environment.
+No Home Assistant is needed: [fakes.ts](fakes.ts) replaces it. It records the
+services that the card calls, and changes the entities as Home Assistant does.
+
+### Component tests
+
+| File | What it checks |
+|---|---|
+| `views.test.ts` | each card of the 30 manual views shows up, without error |
+| `display.test.ts` | title, handles, values bar, bubbles, reference, ticks, size |
+| `drag.test.ts` | a move calls the right service; short press; order of the handles |
+| `drag-display.test.ts` | the card during a move; value refused by Home Assistant |
+| `adaptive-state.test.ts` | active or inactive card, locked or not |
+| `errors.test.ts` | messages for a wrong configuration or a missing entity |
+| `unavailable.test.ts` | an unavailable entity: its value, its handle, the other handles |
+| `unknown.test.ts` | an entity that has no value yet: how it looks, and how the user gives the first value |
+| `not-in-order.test.ts` | values that Home Assistant gives in the wrong order: the handles, the next move, the warning color |
+| `editor.test.ts` | the visual editor, and its conditions |
+| `known-bugs.test.ts` | see below |
+
+### Unit tests
+
+They add the cases that are too many for the component tests: conditions, hours
+and time zones, limits and errors of the configuration, old options.
+
+### Visual tests
+
+They need [Docker](https://docs.docker.com/get-docker/): the browser is the
+Chromium of the official image of Playwright (about 2 GB, downloaded once), so
+that the fonts are the same on every computer. The tests start and stop it. To
+keep it between two runs: `scripts/visual-browser.sh start`, then `stop`.
+
+- `visual/references/`: the expected images, one per view of `manual/`.
+- `visual/differences/`: after a failure, the image obtained (`-actual`) and the
+  pixels that differ (`-diff`).
+
+After a wanted change of the display, make the references again, **look at them**,
+and commit them with the change:
+
+```bash
+npm run test:visual:update
+```
+
+A new version of Playwright changes the browser: make the references again too.
+
+The images show the headings and the cards of this project only, in columns of
+400 px, with the colors of the theme of the view. The elements of Home Assistant
+and card-mod are replaced by simple ones: check the result in a real Home
+Assistant with the [manual tests](manual/README.md).
+
+### Lint
+
+The same commands as in a terminal: `npm run lint` (ESLint, then Prettier) and
+`npm run typecheck`. `npm run format` corrects the format, and what ESLint can
+correct.
+
+The rules are those of the Home Assistant frontend that apply to a card
+(`eslint.config.mjs`). `src/frontend/`, copied from this frontend, is neither
+linted nor formatted.
+
+### Control tests
+
+Each group has a `control.test.ts`. It makes a mistake on purpose, and passes
+only if the checks detect it, for the right reason. If it fails, do not trust
+the other results of the group.
+
+### Known bugs
+
+`known-bugs.test.ts` describes what the card should do, and what it does today.
+These tests pass as long as the bug is there. Once a bug is fixed, its test
+fails: replace it with a normal test.

@@ -1,0 +1,188 @@
+type: masonry
+path: horizontal-masonry-bubbles-dragonly
+cards:
+  - type: vertical-stack
+    cards:
+      - type: entities
+        entities:
+          - input_number.inputnumbertest1
+          - input_number.inputnumbertest2
+          - input_number.inputnumbertest3
+          - input_number.inputnumbertest4
+          - input_number.inputnumbertestref
+        show_header_toggle: true
+        state_color: false
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          When the bubbles are visible: always, or only while a handle moves (*dragonly*).
+
+          At the start, the handles Test1 to Test4 are at 19, 23, 26 and 29, and the reference (TestRef) at 21.
+
+          ### Names
+
+          The masonry layout can put a card in another column than its heading.
+
+          | Label | Meaning |
+          |:--|:--|
+          | **Std / Cmp** | standard / compact format |
+          | **Bul vis.** | visibility of the bubbles |
+          | **on** | always visible |
+          | **drag** | visible only while a handle moves |
+          | **Ref tip** | bubble of the reference |
+          | **Bul+Ref tip** | bubbles of the handles and of the reference |
+          | **time** | entity: input_datetime |
+          | **RTL** | right to left |
+
+          ### Expected
+
+          - **on**: every bubble is visible.
+          - **drag**: no bubble at rest. Move a handle: only its bubble appears. Release it: the bubble disappears.
+          - **on** and **drag** cards have the same height: the space of the bubbles is always kept.
+          - **Ref tip**: the bubble of the reference (*Ref: 21.0C*, or *Ref: 21C* in **Cmp**) is always visible, even with **drag**.
+          - **Cmp | Bul+Ref tip | on**: the bubble of the reference is on top, and hides a part of its neighbors when the values are close.
+          - **time**: the bubble shows *Start* or *End*, and moves by steps of 15 minutes.
+  - type: heading
+    icon: ""
+    heading: Std | Bul vis.
+    heading_style: title
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std | on
+    bubblesactive: true
+    bubbles:
+      unit: C
+      mintext: Min
+      maxtext: Max
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std | drag
+    bubblesactive: true
+    bubbles:
+      unit: C
+      mintext: Min
+      maxtext: Max
+      dragonly: true
+  - type: custom:flex-slider-card
+    entity_min: input_datetime.inputheuretestmin
+    entity_max: input_datetime.inputheuretestmax
+    step: 15
+    name: Std | drag | time
+    bubblesactive: true
+    bubbles:
+      mintext: Start
+      maxtext: End
+      dragonly: true
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+        text: ""
+      - entity: input_number.inputnumbertest2
+        text: ""
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std | Ref tip | on
+    referenceactive: true
+    reference:
+      entity: input_number.inputnumbertestref
+      text: Ref
+      unit: C
+      bubble: true
+      valuesbar: false
+      valuesbartextlarge: false
+    bubblesactive: true
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+        text: ""
+      - entity: input_number.inputnumbertest2
+        text: ""
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std | Ref tip | drag
+    referenceactive: true
+    reference:
+      entity: input_number.inputnumbertestref
+      text: Ref
+      unit: C
+      bubble: true
+      valuesbar: false
+      valuesbartextlarge: false
+    bubbles:
+      dragonly: true
+    bubblesactive: true
+  - type: heading
+    icon: ""
+    heading: Cmp | Bul vis.
+    heading_style: title
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+      - entity: input_number.inputnumbertest3
+    min: 10
+    max: 40
+    step: 1
+    name: Cmp | on | RTL
+    format: compact
+    bubblesactive: true
+    direction: rtl
+    bubbles:
+      unit: "%"
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+      - entity: input_number.inputnumbertest3
+    min: 10
+    max: 40
+    step: 1
+    name: Cmp | Bul+Ref tip | on
+    format: compact
+    bubblesactive: true
+    referenceactive: true
+    reference:
+      entity: input_number.inputnumbertestref
+      text: Ref
+      bubble: true
+      unit: C
+    bubbles:
+      unit: "%"
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+      - entity: input_number.inputnumbertest3
+      - entity: input_number.inputnumbertest4
+    min: 10
+    max: 40
+    step: 1
+    name: Cmp | Bul+Ref tip | drag | RTL
+    format: compact
+    bubblesactive: true
+    referenceactive: true
+    reference:
+      entity: input_number.inputnumbertestref
+      text: Ref
+      bubble: true
+      unit: C
+    direction: rtl
+    bubbles:
+      unit: "%"
+      dragonly: true
+theme: Caule Light Orange
+title: Dragonly
