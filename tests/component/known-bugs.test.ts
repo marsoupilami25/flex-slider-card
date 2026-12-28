@@ -7,7 +7,6 @@ import {
   grab,
   mountCard,
   moveTo,
-  one,
   release,
   see,
   settle,
@@ -158,32 +157,6 @@ knownBug(
     };
   }
 );
-
-describe.each(["std", "compact"] as const)("%s", (format) => {
-  knownBug("the title of an inactive card is not grey", async () => {
-    document.documentElement.style.setProperty(
-      "--disabled-text-color",
-      "rgb(189, 189, 189)"
-    );
-    document.documentElement.style.setProperty(
-      "--primary-text-color",
-      "rgb(20, 20, 20)"
-    );
-    const { card } = await mountCard({
-      ...two,
-      name: "Title",
-      format,
-      adaptivestateactive: true,
-      adaptivestate: {
-        conditions: [{ condition: "numeric_state", entity: REF, above: 90 }],
-      },
-    });
-    expect(see.led(card)).toBe("off");
-    const got = getComputedStyle(one(card, ".title")).color;
-    document.documentElement.removeAttribute("style");
-    return { got, expected: "rgb(189, 189, 189)", today: "rgb(20, 20, 20)" };
-  });
-});
 
 knownBug("a condition on the number of columns is always true", async () => {
   const { card } = await mountCard({

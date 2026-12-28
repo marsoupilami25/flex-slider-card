@@ -53,6 +53,4 @@ Names such as `adaptivestateactive` are options of the configuration of the card
   `numeric_state` condition without `entity` is accepted: the card checks the entity
   of the first handle;
 - [#91](https://github.com/marsoupilami25/flex-slider-card/issues/91): `view_columns` is
-  always true;
-- [#76](https://github.com/marsoupilami25/flex-slider-card/issues/76): the title of an
-  inactive card keeps its color.
+  always true.

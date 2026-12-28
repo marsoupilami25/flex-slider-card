@@ -120,7 +120,8 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
     .adaptive-state-led.is-off {
       opacity: 0.7;
     }
-    .container.adaptive-state-inactive .title {
+    /* ha-card: to come before the color of the title in each format */
+    ha-card .container.adaptive-state-inactive .title {
       color: var(--disabled-text-color);
     }
     ${unsafeCSS(stdFlexSliderCardCss)}

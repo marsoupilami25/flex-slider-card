@@ -134,3 +134,23 @@ it("does not depend on the other entities", async () => {
   await settle(card);
   expect(active(card)).toBe(true);
 });
+
+it.each(["std", "compact"] as const)(
+  "%s: the title of an inactive card has the disabled color (#76)",
+  async (format) => {
+    const style = document.documentElement.style;
+    style.setProperty("--disabled-text-color", "rgb(189, 189, 189)");
+    style.setProperty("--primary-text-color", "rgb(20, 20, 20)");
+    const { card, ha } = await mountCard({
+      ...adaptive({ conditions: [above(90)] }),
+      name: "Title",
+      format,
+    });
+    const color = (): string => getComputedStyle(one(card, ".title")).color;
+    expect(color()).toBe("rgb(189, 189, 189)");
+    ha.set(REF, 95);
+    await settle(card);
+    expect(color()).toBe("rgb(20, 20, 20)");
+    document.documentElement.removeAttribute("style");
+  }
+);
