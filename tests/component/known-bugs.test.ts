@@ -9,7 +9,6 @@ import {
   moveTo,
   release,
   see,
-  settle,
   sleep,
   type Config,
 } from "./harness";
@@ -81,42 +80,6 @@ knownBug(
     await release(card);
     await sleep(400);
     return { got: see.reference(card), expected: 35, today: 21 };
-  }
-);
-
-knownBug(
-  "a card with a values bar and a missing entity raises an error",
-  async () => {
-    const ha = new FakeHomeAssistant();
-    ha.remove(TEST2);
-    const got = await uncaught(async () => {
-      const { card, root } = createCard(two, { ha });
-      document.body.replaceChildren(root);
-      await sleep(50);
-      expect(see.message(card)).toBe("Entities not found");
-    });
-    return {
-      got,
-      expected: [],
-      today: ["Cannot read properties of null (reading 'setCallbacks')"],
-    };
-  }
-);
-
-knownBug(
-  "the values bar does not follow the handle once an entity was missing",
-  async () => {
-    const { card, ha } = await mountCard(two);
-    ha.remove(TEST2);
-    await settle(card);
-    expect(see.message(card)).toBe("Entities not found");
-    ha.set(TEST2, "24.0");
-    await settle(card);
-    await grab(card, 0);
-    await moveTo(card, 21);
-    const got = see.valuesBar(card);
-    await release(card);
-    return { got, expected: ["21", "24"], today: ["19", "24"] };
   }
 );
 

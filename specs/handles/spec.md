@@ -159,8 +159,6 @@ The card does not do yet what this spec says:
 
 - [#70](https://github.com/marsoupilami25/flex-slider-card/issues/70): an entity
   that changes during the move of another one gets its old value back;
-- [#73](https://github.com/marsoupilami25/flex-slider-card/issues/73): the values bar no
-  longer follows the handle once a missing entity is there again;
 - [#74](https://github.com/marsoupilami25/flex-slider-card/issues/74): a cover
   without position gives an empty card;
 - [#75](https://github.com/marsoupilami25/flex-slider-card/issues/75): a reference
