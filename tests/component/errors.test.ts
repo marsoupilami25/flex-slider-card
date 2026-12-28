@@ -1,6 +1,16 @@
 // What the card shows when it cannot work.
 
-import { mountCard, see, settle, type Config } from "./harness";
+import {
+  createCard,
+  grab,
+  mountCard,
+  moveTo,
+  release,
+  see,
+  settle,
+  sleep,
+  type Config,
+} from "./harness";
 import {
   COVER,
   FakeHomeAssistant,
@@ -18,6 +28,20 @@ const two: Config = {
   entities: [{ entity: TEST1 }, { entity: TEST2 }],
   valuesbaractive: true,
 };
+
+/** Run `action`, and return the errors that the card lets go. */
+async function uncaught(action: () => Promise<void>): Promise<string[]> {
+  const errors: string[] = [];
+  const listener = (event: PromiseRejectionEvent): void => {
+    errors.push(String((event.reason as Error).message));
+    event.preventDefault();
+  };
+  window.addEventListener("unhandledrejection", listener);
+  await action();
+  await sleep(50);
+  window.removeEventListener("unhandledrejection", listener);
+  return errors;
+}
 
 describe("wrong configuration", () => {
   it.each<[string, Config, string]>([
@@ -125,6 +149,37 @@ describe("entities", () => {
     expect(see.message(card)).toBeUndefined();
     expect(see.positions(card)).toEqual([19, 23]);
   });
+
+  it("raises no error with a values bar and a missing entity (#73)", async () => {
+    const ha = new FakeHomeAssistant();
+    ha.remove(TEST2);
+    const errors = await uncaught(async () => {
+      const { card, root } = createCard(two, { ha });
+      document.body.replaceChildren(root);
+      await sleep(50);
+      expect(see.message(card)).toBe("Entities not found");
+    });
+    expect(errors).toEqual([]);
+  });
+
+  it.each(["at first", "for a while"])(
+    "the values bar follows the handle when an entity was missing %s (#73)",
+    async (when) => {
+      const ha = new FakeHomeAssistant();
+      if (when === "at first") {
+        ha.remove(TEST2);
+      }
+      const { card } = await mountCard(two, { ha });
+      ha.remove(TEST2);
+      await settle(card);
+      ha.set(TEST2, "24.0");
+      await settle(card);
+      await grab(card, 0);
+      await moveTo(card, 21);
+      expect(see.valuesBar(card)).toEqual(["21", "24"]);
+      await release(card);
+    }
+  );
 
   it("shows a message for a missing reference", async () => {
     const ha = new FakeHomeAssistant();

@@ -78,7 +78,7 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
   @state()
   private _runtimeError?: string;
   @query("flex-slider-card-slider")
-  private _slider!: FlexSliderCardSlider;
+  private _slider?: FlexSliderCardSlider; // not there while the card shows a message
   @query("flex-slider-card-valuesbar")
   private _valuesBar?: FlexSliderCardValuesBar;
 
@@ -324,18 +324,20 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
     if (!this._config) {
       return;
     }
-    if (this._config.hasValuesBar) {
-      this._slider.setCallbacks(
-        this._valuesBar!.setMode,
-        this._valuesBar!.setValue
-      );
-    }
     this._applyCardMod();
   }
 
   protected override updated(changedProps: Map<string, unknown>): void {
     if (!this._config || this._error || this._runtimeError) {
       return;
+    }
+
+    // Both are new each time that the card shows the slider after a message
+    if (this._config.hasValuesBar && this._slider && this._valuesBar) {
+      this._slider.setCallbacks(
+        this._valuesBar.setMode,
+        this._valuesBar.setValue
+      );
     }
 
     const hasRenderedEntityUpdate =
