@@ -20,8 +20,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # HACS accepts the card
+  # HACS accepts the card. Not on a pull request from a fork: the action would
+  # check the fork, which has no release. GitHub counts a skipped job as passed.
   hacs:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
