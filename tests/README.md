@@ -48,6 +48,7 @@ services that the card calls, and changes the entities as Home Assistant does.
 | `adaptive-state.test.ts` | active or inactive card, locked or not |
 | `errors.test.ts` | messages for a wrong configuration or a missing entity |
 | `unavailable.test.ts` | an unavailable entity: its value, its handle, the other handles |
+| `not-in-order.test.ts` | values that Home Assistant gives in the wrong order: the handles, the next move, the warning color |
 | `editor.test.ts` | the visual editor, and its conditions |
 | `known-bugs.test.ts` | see below |
 

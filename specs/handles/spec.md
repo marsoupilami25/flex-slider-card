@@ -149,9 +149,6 @@ The card does not do yet what this spec says:
   without position gives an empty card;
 - [#75](https://github.com/marsoupilami25/flex-slider-card/issues/75): a reference
   that changes during a move can stay at its old place;
-- [#77](https://github.com/marsoupilami25/flex-slider-card/issues/77): with `fixed`
-  and `flexible`, when the values are not in order, a handle is not at the value of its
-  entity, and the next move of the user can change another entity, or be refused;
 - [#94](https://github.com/marsoupilami25/flex-slider-card/issues/94): an entity in the
   state `unknown`, which has no value yet, is shown as NaN and can be changed when another
   handle moves. It must show `N/A` too, but keep its handle free, to receive a first value.

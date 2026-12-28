@@ -231,6 +231,8 @@ Rules:
 - `flexible`: moving one handle pushes adjacent handles to preserve ordering
 - `unconstrained`: handles can cross and entity values are not forced to stay ordered
 
+With `fixed` and `flexible`, an automation can still give values that are not in order, such as a minimum above its maximum. The card shows them as they are, in the warning color of the theme, until a move or an automation puts them in order.
+
 Rules:
 - All configured entities must be unique.
 - All configured entities must use compatible domains.

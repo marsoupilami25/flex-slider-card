@@ -214,26 +214,6 @@ describe.each(["std", "compact"] as const)("%s", (format) => {
   });
 });
 
-knownBug(
-  "with fixed handles and values not in order, the handle and the values bar do not agree",
-  async () => {
-    const ha = new FakeHomeAssistant();
-    ha.set(TEST1, "28.0");
-    const { card } = await mountCard(
-      { ...two, handlesbehavior: "fixed" },
-      { ha }
-    );
-    return {
-      got: {
-        handle: see.positions(card)[0],
-        valuesBar: see.valuesBar(card)[0],
-      },
-      expected: { handle: 28, valuesBar: "28" },
-      today: { handle: 23, valuesBar: "28" },
-    };
-  }
-);
-
 knownBug("a condition on the number of columns is always true", async () => {
   const { card } = await mountCard({
     ...two,
