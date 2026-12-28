@@ -65,9 +65,13 @@ export class FlexSliderCardValuesBar extends LitElement {
       color: var(--primary-color);
       font-style: italic;
     }
+    .warning {
+      color: var(--warning-color);
+    }
     :host([inactive]) .valuesbar,
     :host([inactive]) .valuesbar.reference,
-    :host([inactive]) .editing {
+    :host([inactive]) .editing,
+    :host([inactive]) .warning {
       color: var(--disabled-text-color);
     }
   `;
@@ -115,7 +119,7 @@ export class FlexSliderCardValuesBar extends LitElement {
         ${handlesToDisplay.map(
           (handle) => html`
             <span>
-              <span class=${this._isEditing(handle) ? "editing" : ""}>
+              <span class=${this._getValueClass(handle)}>
                 ${this._getHandleValue(handle)}
               </span>
             </span>
@@ -165,6 +169,12 @@ export class FlexSliderCardValuesBar extends LitElement {
       this._handle === handle
     );
   }
+  private _getValueClass(handle: number): string {
+    if (!this.config?.entities[handle].isAvailable()) {
+      return "warning";
+    }
+    return this._isEditing(handle) ? "editing" : "";
+  }
   private _getHandleValue(handle: number): string {
     if (!this.config) {
       throw new Error("Config not initialized");
@@ -196,7 +206,7 @@ export class FlexSliderCardValuesBar extends LitElement {
     }
 
     return this.config.referenceEntity.toText(
-      this.config.referenceEntity.sliderValue,
+      this.config.referenceEntity.sliderValue ?? this.config.min,
       this.config.nbdigitsValuesBar,
       this.config.referenceUnit,
       true

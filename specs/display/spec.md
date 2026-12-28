@@ -128,6 +128,20 @@ A connection fills the slider between two points.
   - **DISP-SIDE-1-S1**: **When** `verticallayout` is `mirrored`, **Then** the bubbles are
     on the right, and the labels of the ticks on the left.
 
+#### Values not in order
+
+A minimum can be above its maximum when Home Assistant changes the entities.
+
+- **DISP-WARN-1**: With `fixed` and `flexible`, the handles that are not in order, their
+  bubbles and the filled part between them MUST have the warning color of the theme.
+  - **DISP-WARN-1-S1**: **Given** `handlesbehavior` is `fixed`, **When** the handles are at
+    19, 30 and 26, **Then** the last two have the warning color, and the first one keeps its
+    usual color.
+  - **DISP-WARN-1-S2**: **Given** `handlesbehavior` is `unconstrained`, **When** the handles
+    are at 28 and 23, **Then** the card shows no warning: these handles may pass each other.
+- **DISP-WARN-2**: The values bar MUST show the values of these handles in the warning color
+  of the theme.
+
 ### Reference
 
 - **DISP-REF-1**: With `referenceactive`, off by default, the card MUST show the value of
@@ -172,4 +186,6 @@ The user can avoid them:
 ## Known differences
 
 - [#67](https://github.com/marsoupilami25/flex-slider-card/issues/67): the bubble of
-  the reference can hide those of the handles.
+  the reference can hide those of the handles;
+- [#77](https://github.com/marsoupilami25/flex-slider-card/issues/77): the card does not
+  warn when the values are not in order.

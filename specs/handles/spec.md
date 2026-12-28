@@ -68,6 +68,17 @@ On a phone, a finger that scrolls the page often touches a slider.
   - **HDL-PASS-1-S3**: **Given** `handlesbehavior` is `unconstrained`, **When** the user
     moves a handle past the next one, **Then** the next one does not move, and its entity
     does not change.
+- **HDL-PASS-2**: If the values are not in order when a move starts, the moved handle MUST
+  be put in order with the others: with `fixed`, it goes alone to the nearest value that is
+  in order; with `flexible`, it pushes the handles that are on its wrong side.
+  - **HDL-PASS-2-S1**: **Given** `handlesbehavior` is `fixed`, and handles at 28 and 23,
+    **When** the user moves the first one to 27, **Then** it goes to 23, and the second
+    entity does not change.
+  - **HDL-PASS-2-S2**: **Given** `handlesbehavior` is `flexible`, and handles at 28 and 23,
+    **When** the user moves the first one to 27, **Then** the second one goes to 27 too, and
+    both entities change.
+  - **HDL-PASS-2-S3**: **Given** handles at 19, 30 and 26, **When** the user moves the first
+    one to 21, **Then** only the first entity changes.
 
 ### Entities always in order
 
@@ -92,6 +103,12 @@ On a phone, a finger that scrolls the page often touches a slider.
   - **HDL-SYNC-2-S1**: **Given** a handle that the user holds, **When** Home
     Assistant changes its entity, **Then** the handle stays under the hand of the
     user until the release.
+- **HDL-SYNC-3**: When Home Assistant gives values that are not in order, the card MUST show
+  each handle at the value of its entity, and MUST NOT change any entity by itself. The
+  card then shows a [warning](../display/spec.md#values-not-in-order).
+  - **HDL-SYNC-3-S1**: **Given** `handlesbehavior` is `fixed`, and handles at 19, 23 and
+    26, **When** the second entity becomes 30, **Then** the handles are at 19, 30 and 26,
+    and no service is called.
 
 ### Missing or unavailable entities
 
@@ -106,6 +123,18 @@ On a phone, a finger that scrolls the page often touches a slider.
     instead of `Min: 19.5°C`, and the user can move the second handle only.
 - **HDL-MISS-3**: The card MUST NOT change an entity that is unavailable, even when the
   user moves another handle.
+- **HDL-MISS-4**: The handle of an unavailable entity MUST stay at the last value that the
+  card knows. With `fixed` and `flexible`, it stops the other handles there: if the entity
+  comes back with the same value, the values are still in order. If it comes back with
+  another one, HDL-SYNC-3 applies.
+  - **HDL-MISS-4-S1**: **Given** `handlesbehavior` is `flexible`, and a second entity that
+    is unavailable since it was at 23, **When** the user moves the first handle to 30,
+    **Then** the first entity is set to 23, and the second one is not changed.
+- **HDL-MISS-5**: If the entity was already unavailable when the card was opened, its handle
+  MUST be at the start of the slider, and not stop the other ones.
+- **HDL-MISS-6**: The handle of an unavailable entity, its bubble and its value in the
+  values bar MUST have the warning color of the theme. If the card is inactive, they keep
+  the disabled colors, as the rest of the card.
 
 ## Known differences
 
@@ -113,8 +142,6 @@ The card does not do yet what this spec says:
 
 - [#70](https://github.com/marsoupilami25/flex-slider-card/issues/70): an entity
   that changes during the move of another one gets its old value back;
-- [#71](https://github.com/marsoupilami25/flex-slider-card/issues/71): an
-  unavailable entity can be changed, and is shown as NaN;
 - [#72](https://github.com/marsoupilami25/flex-slider-card/issues/72),
   [#73](https://github.com/marsoupilami25/flex-slider-card/issues/73): the card does
   not come back well once a missing entity is there again;
@@ -123,5 +150,8 @@ The card does not do yet what this spec says:
 - [#75](https://github.com/marsoupilami25/flex-slider-card/issues/75): a reference
   that changes during a move can stay at its old place;
 - [#77](https://github.com/marsoupilami25/flex-slider-card/issues/77): with `fixed`
-  and values that are not in order at the start, the handle and the values bar do
-  not agree.
+  and `flexible`, when the values are not in order, a handle is not at the value of its
+  entity, and the next move of the user can change another entity, or be refused;
+- [#94](https://github.com/marsoupilami25/flex-slider-card/issues/94): an entity in the
+  state `unknown`, which has no value yet, is shown as NaN and can be changed when another
+  handle moves. It must show `N/A` too, but keep its handle free, to receive a first value.

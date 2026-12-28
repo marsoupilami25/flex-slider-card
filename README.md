@@ -126,6 +126,8 @@ To avoid moves by mistake, above all on a phone:
 
 If Home Assistant refuses a value, the handle goes back to its place and the message is shown.
 
+While an entity is unavailable, its value is replaced by `N/A`, and its handle is locked and shown in the warning color of the theme.
+
 ### `bubbles` Options
 
 Available when `bubblesactive: true`.

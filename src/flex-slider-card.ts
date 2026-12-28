@@ -409,13 +409,7 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
       `${isAdaptiveStateInactive ? "adaptive-state-inactive " : ""}` +
       `${isVertical ? "vertical" : ""}`;
     const sliderClass = `${isStd ? "std" : "compact"}`;
-    const values = this._config.hasReference
-      ? [
-          ...this._config.entities.map((entity) => entity.sliderValue),
-          this._config.max,
-          this._config.referenceEntity.sliderValue,
-        ]
-      : this._config.entities.map((entity) => entity.sliderValue);
+    const values = this._config.sliderValues;
     const horizontalWidth = isVertical
       ? ""
       : `--flex-slider-width: ${this._config.sliderHorizontalWidth}%`;

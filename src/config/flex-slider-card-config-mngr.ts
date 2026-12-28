@@ -885,6 +885,16 @@ export class FlexSliderCardConfigMngr {
     return this._referenceEntity;
   }
 
+  /** The place of each handle, then the two of the reference. A value never known is at `min`. */
+  public get sliderValues(): number[] {
+    const values = this._entities.map(
+      (entity) => entity.sliderValue ?? this.min
+    );
+    return this.hasReference
+      ? [...values, this.max, this.referenceEntity.sliderValue ?? this.min]
+      : values;
+  }
+
   public entitiesExist(): boolean {
     return (
       this._entities.every((entity) => entity.exists()) &&
