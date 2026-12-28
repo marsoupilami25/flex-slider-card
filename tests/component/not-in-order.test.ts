@@ -36,8 +36,14 @@ function mountAt(values: number[], config: Config): Promise<Mounted> {
   );
 }
 
-const set = (entity: string, value: number) =>
-  ["input_number.set_value", entity, { value }] as const;
+const set = (
+  entity: string,
+  value: number
+): [string, string, Record<string, unknown>] => [
+  "input_number.set_value",
+  entity,
+  { value },
+];
 
 describe("the values of Home Assistant (HDL-SYNC-3)", () => {
   it.each(BOTH)(
