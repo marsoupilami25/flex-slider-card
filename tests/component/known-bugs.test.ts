@@ -233,3 +233,12 @@ knownBug(
     };
   }
 );
+
+knownBug("a condition on the number of columns is always true", async () => {
+  const { card } = await mountCard({
+    ...two,
+    adaptivestateactive: true,
+    adaptivestate: { conditions: [{ condition: "view_columns", min: 99 }] },
+  });
+  return { got: see.led(card), expected: "off", today: "on" };
+});
