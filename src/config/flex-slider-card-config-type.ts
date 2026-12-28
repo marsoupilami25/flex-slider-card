@@ -234,6 +234,9 @@ export type FlexSliderCardConfig = LovelaceCardConfig & {
 
   /* card mod */
   card_mod?: Record<string, unknown>;
+
+  /* UIX */
+  uix?: Record<string, unknown>;
 };
 export const flexSliderCardConfigStruct = assign(
   lovelaceCardConfigStruct,
@@ -287,5 +290,8 @@ export const flexSliderCardConfigStruct = assign(
 
     /* card mod */
     card_mod: optional(any()),
+
+    /* UIX */
+    uix: optional(any()),
   })
 );

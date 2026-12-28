@@ -3,6 +3,7 @@ views:
   - !include views/05_horizontal_masonry_basic.yml
   - !include views/06_horizontal_masonry_horizontalwidth.yml
   - !include views/07_horizontal_masonry_card_mod.yml
+  - !include views/32_horizontal_masonry_uix.yml
   - !include views/08_horizontal_masonry_bubbles.yml
   - !include views/09_horizontal_masonry_bubbles_dragonly.yml
   - !include views/10_horizontal_masonry_ticks.yml

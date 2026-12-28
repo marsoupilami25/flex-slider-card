@@ -1,0 +1,4 @@
+# Without card-mod: UIX refuses to be installed with it.
+- /local/community/enhanced-shutter-card/enhanced-shutter-card.js?v=1.6.1
+- /local/community/expander-card/expander-card.js?v=7.5.1
+- /local/flex-slider-card-loader.js

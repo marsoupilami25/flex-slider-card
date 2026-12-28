@@ -174,6 +174,9 @@ A minimum can be above its maximum when Home Assistant changes the entities.
   `flex-slider-card-valuesbar`, keep their names.
   - **DISP-STYLE-2-S1**: **When** `card_mod` gives a style for
     `flex-slider-card-slider`, **Then** the style applies inside the slider.
+- **DISP-STYLE-3**: The card MUST accept `uix`, the options of
+  [UIX](https://github.com/Lint-Free-Technology/uix). UIX reads them and applies the
+  styles itself.
 
 ## Accepted limits
 

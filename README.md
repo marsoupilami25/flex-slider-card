@@ -39,7 +39,8 @@ A Home Assistant custom card that controls one or more entities from a single sl
 ![Home Assistant Theme](/assets/theme.png)   
 - Visual editor support   
 ![Visual editor](/assets/configuration.png)   
-- `card-mod` compatible   
+- `card-mod` and [UIX](https://github.com/Lint-Free-Technology/uix) compatible   
+- Works inside [Expander Card](https://github.com/MelleD/lovelace-expander-card)   
 - Supports `number`, `input_number`, time-only `input_datetime`, and `cover` entities
 
 ## Version Notes
@@ -281,6 +282,8 @@ card_mod:
         border: 2px solid red;
       }
 ```
+
+With [UIX](https://github.com/Lint-Free-Technology/uix), write `uix:` instead of `card_mod:`. The styles are written the same way.
 
 ## Troubleshooting
 

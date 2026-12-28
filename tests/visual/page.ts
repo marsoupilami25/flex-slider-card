@@ -5,7 +5,7 @@
 import { parse } from "yaml";
 import { inject } from "vitest";
 import { page } from "vitest/browser";
-import { createCard, settle, type Config } from "../component/harness";
+import { all, createCard, settle, type Config } from "../component/harness";
 import { FakeHomeAssistant } from "../fakes";
 import { isFlexSliderCard, type Item, type View } from "../views";
 import caule from "../manual/config/themes/caule.yaml?raw";
@@ -36,7 +36,7 @@ const themes = parse(caule) as Record<string, Record<string, string>>;
 const PICTURE = "linear-gradient(135deg, #0a050b, #3f244c 50%, #120a15)";
 
 /****************************************************/
-/* Stand-in for card-mod                            */
+/* Stand-ins for card-mod and UIX                   */
 /****************************************************/
 
 /** It adds the styles of the views: `element$` is the shadow root of an element of the card. */
@@ -63,6 +63,21 @@ class StandInCardMod extends HTMLElement {
 }
 
 customElements.define("card-mod", StandInCardMod);
+
+/** The card gives itself to card-mod. UIX reads the option on its own, so this does too. */
+function applyUix(root: HTMLElement): void {
+  for (const card of all(root, "flex-slider-card")) {
+    const { config } = (card as unknown as { _config: { config: Config } })
+      ._config;
+    if (config.uix) {
+      StandInCardMod.applyToElement(
+        card,
+        "card",
+        config.uix as { style: Record<string, string> }
+      );
+    }
+  }
+}
 
 beforeEach(() => {
   // Never compare with the fonts of another browser
@@ -228,6 +243,7 @@ export async function show(
   document.body.style.margin = "0";
   document.body.replaceChildren(root);
   await settle();
+  applyUix(root);
   await document.fonts.ready;
   // The whole view must be visible to be in the image
   await page.viewport(

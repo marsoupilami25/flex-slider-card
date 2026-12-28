@@ -469,6 +469,15 @@ it("gives its element to card-mod", async () => {
   expect(applied[0][5]).toBe("type-flex-slider-card");
 });
 
+it("accepts the options of UIX, which applies them itself", async () => {
+  const { card } = await mountCard({
+    ...two,
+    uix: { style: "ha-card { color: red; }" },
+  });
+  expect(see.message(card)).toBeUndefined();
+  expect(see.positions(card)).toEqual([19, 23]);
+});
+
 it("shows two numbers of the number domain", async () => {
   const { card } = await mountCard({
     ...two,

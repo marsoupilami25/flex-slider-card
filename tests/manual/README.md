@@ -1,6 +1,6 @@
 # Manual tests
 
-A Home Assistant configuration to check the card by eye: 29 views in six
+A Home Assistant configuration to check the card by eye: 30 views in six
 dashboards, with the entities, the themes and the other cards that they need.
 
 ```text
@@ -31,12 +31,14 @@ python3 -m venv ~/fsc-dev/.venv
    tests/manual/link_config.sh ~/fsc-dev/config
    ```
 
-   An existing `configuration.yaml`, `packages`, `dashboards` or `themes` is
-   first renamed to `.bak`. The script also downloads into `www/`, in pinned
+   An existing `configuration.yaml`, `extra_modules.yaml`, `packages`, `dashboards`
+   or `themes` is first renamed to `.bak`. The script also downloads into `www/`, in pinned
    versions, [card-mod](https://github.com/thomasloven/lovelace-card-mod),
    [enhanced-shutter-card](https://github.com/marcelhoogantink/enhanced-shutter-card),
    [Expander Card](https://github.com/MelleD/lovelace-expander-card)
    and the background of the Glass theme.
+
+   The view 32 needs one more step: [Try the view of UIX](#try-the-view-of-uix).
 
 2. Build the card, and leave this command running:
 
@@ -64,7 +66,7 @@ Home Assistant 2027.2.
 |---|---|
 | The card (`src/`) | refresh the page: `watch:ha` has already built it |
 | A view or a dashboard | in the dashboard, menu *⋮ > Refresh*: refreshing the page is not enough for a view |
-| `configuration.yaml`, `packages/`, `themes/` | restart Home Assistant |
+| `configuration.yaml`, `extra_modules.yaml`, `packages/`, `themes/` | restart Home Assistant |
 | `loader.js`, the version of another card | run `link_config.sh` again, then restart |
 
 The entities go back to their initial value at each restart, so the views look
@@ -75,7 +77,7 @@ The numbers in the titles keep the dashboards in this order in the sidebar:
 | Dashboard | Views |
 |---|---|
 | *1. Horizontal sections* | 01 to 04 |
-| *2. Horizontal masonry* | 05 to 12 |
+| *2. Horizontal masonry* | 05 to 12 and 32 |
 | *3. Vertical sections* | 13 to 16 |
 | *4. Vertical masonry* | 17 to 22 |
 | *5. Adaptive state, shutter and expander* | 23, 30 and 31 |
@@ -89,6 +91,29 @@ What to check:
 - each view, in its theme, does what its *Expected* list says;
 - the views without a theme (01, 06, 12, 15, 18, 22, 23, 30, 31) also in the dark mode
   of Home Assistant: choose it in your user profile.
+
+## Try the view of UIX
+
+[UIX](https://github.com/Lint-Free-Technology/uix) and card-mod cannot be installed
+together, so the view `32_horizontal_masonry_uix.yml` has no style by default.
+
+1. Install UIX in place of card-mod:
+
+   ```bash
+   tests/manual/link_config.sh --uix ~/fsc-dev/config
+   ```
+
+2. Restart Home Assistant.
+3. The first time only: *Settings > Devices & services > Add integration >
+   UI eXtension*, then refresh the page.
+4. Open *2. Horizontal masonry > UIX*. The view *CSard_mod* must look the same: UIX
+   also reads `card_mod`.
+
+To come back to card-mod, run the script without `--uix`, then restart. Home
+Assistant then says that the integration UIX is missing: this is expected.
+
+The script installs UIX 9.1.0, the last version for Home Assistant 2026.11. Version 10
+needs Home Assistant 2026.12.
 
 ## Entities
 
@@ -131,6 +156,7 @@ These views focus on one subject:
 | `27_dark_glass.yml` | semi-transparent card background (Caule Black Purple Glass) |
 | `30_shutter.yml` | `cover` entity, next to enhanced-shutter-card |
 | `31_expander_card.yml` | the card inside Expander Card, and `disabled` |
+| `32_horizontal_masonry_uix.yml` | the styles of the view 07, set with UIX |
 
 To add a view, create its file in `config/dashboards/views/` with a `path` of its
 own, and add it to a dashboard in `config/dashboards/`. Copy the Markdown card of
@@ -180,6 +206,6 @@ view explains its own labels. This is the full list:
 - `mir`: mirrored vertical layout
 - `on`: enabled / always visible
 - `drag`: visible during drag only
-- `mod`: `card_mod` styling test
+- `mod`: `card_mod` or `uix` styling test
 - `slider`: slider styling target
 - `tip`: bubble tooltip styling target

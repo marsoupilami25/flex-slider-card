@@ -1,22 +1,32 @@
 #!/usr/bin/env bash
 # Set up the config folder of a test Home Assistant with the manual tests:
-# - links configuration.yaml, packages/, dashboards/ and themes/ to this
+# - links configuration.yaml, extra_modules.yaml, packages/, dashboards/ and themes/ to this
 #   repository. An existing file or folder is first renamed to <name>.bak;
 # - fills www/ with copies (Home Assistant refuses the links that leave www/):
 #   the loader of the card, and the other cards and the image that the views use,
 #   in pinned versions.
 # The rest of the folder (account, database, history) is not touched.
 #
-# Usage: tests/manual/link_config.sh [HA_CONFIG_DIR]   (default: ~/fsc-dev/config)
+# With --uix, installs UIX in place of card-mod: they cannot be there together. Run it
+# again without --uix to come back to card-mod.
+#
+# Usage: tests/manual/link_config.sh [--uix] [HA_CONFIG_DIR]   (default: ~/fsc-dev/config)
 set -euo pipefail
 
 manual="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+modules=extra_modules.yaml
+if [ "${1:-}" = "--uix" ]; then
+  modules=extra_modules_uix.yaml
+  shift
+fi
 target="${1:-$HOME/fsc-dev/config}"
 
-# A new version of a card also goes in extra_module_url (config/configuration.yaml).
+# A new version of a card also goes in config/extra_modules.yaml and extra_modules_uix.yaml.
 card_mod="https://raw.githubusercontent.com/thomasloven/lovelace-card-mod/v4.2.1"
 shutter_card="https://raw.githubusercontent.com/marcelhoogantink/enhanced-shutter-card/v1.6.1/dist"
 expander_card="https://github.com/MelleD/lovelace-expander-card/releases/download/7.5.1"
+# The last version for Home Assistant 2026.11. Version 10 needs 2026.12.
+uix="https://github.com/Lint-Free-Technology/uix/archive/refs/tags/v9.1.0.tar.gz"
 caule="https://raw.githubusercontent.com/ricardoquecria/caule-themes-pack-1/v.1.3.3"
 
 link() {
@@ -50,6 +60,7 @@ mkdir -p "$target/www"
 for name in configuration.yaml packages dashboards themes; do
   link "$manual/config/$name" "$target/$name"
 done
+link "$manual/config/$modules" "$target/extra_modules.yaml"
 
 cp "$manual/loader.js" "$target/www/flex-slider-card-loader.js"
 
@@ -65,4 +76,21 @@ download "$expander_card/expander-card.js" "$target/www/community/expander-card/
 download "$caule/themes/purple.jpg" "$target/www/caule/purple.jpg" & pids+=($!)
 for pid in "${pids[@]}"; do wait "$pid"; done
 
-echo "Done. Next: npm run watch:ha, then start Home Assistant."
+# UIX is an integration: Home Assistant finds it in custom_components/. Only a folder
+# that this script made (it has a .url file) is replaced or removed.
+component="$target/custom_components/uix"
+if [ -e "$component" ] && [ ! -e "$component.url" ]; then
+  echo "$component was not installed by this script: move it away first." >&2
+  exit 1
+fi
+rm -rf "$component" "$component.url"
+if [ "$modules" = extra_modules_uix.yaml ]; then
+  mkdir -p "$component"
+  echo "$uix" > "$component.url"
+  curl -fsSL --retry 2 "$uix" |
+    tar -xz -C "$component" --strip-components=3 --wildcards '*/custom_components/uix/*'
+  echo "$component <- $uix"
+  echo "The first time: Settings > Devices & services > Add integration > UI eXtension."
+fi
+
+echo "Done. Next: npm run watch:ha, then (re)start Home Assistant."
