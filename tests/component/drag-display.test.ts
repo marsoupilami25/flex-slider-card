@@ -123,6 +123,83 @@ describe("changes of Home Assistant during a move", () => {
     await expect.poll(() => see.positions(card)).toEqual([21, 23, 26]);
     expectCalls(ha, ["input_number.set_value", TEST1, { value: 21 }]);
   });
+
+  it.each(["fixed", "flexible", "unconstrained"] as const)(
+    "%s: an entity changed during the move of another one keeps its new value (#70)",
+    async (handlesbehavior) => {
+      const { card, ha } = await mountCard({ ...three, handlesbehavior });
+      await grab(card, 0);
+      await moveTo(card, 21);
+      ha.set(TEST2, "25.0");
+      await release(card);
+      expectCalls(ha, ["input_number.set_value", TEST1, { value: 21 }]);
+      await expect.poll(() => see.positions(card)).toEqual([21, 25, 26]);
+    }
+  );
+
+  it.each<[string, number[]]>([
+    ["back at its first place", [21, 19]],
+    ["without a move", []],
+  ])("the same when the handle is released %s (#70)", async (_name, moves) => {
+    const { card, ha } = await mountCard(three);
+    await grab(card, 0);
+    for (const value of moves) {
+      await moveTo(card, value);
+    }
+    ha.set(TEST2, "25.0");
+    await release(card);
+    expectCalls(ha);
+    await expect.poll(() => see.positions(card)).toEqual([19, 25, 26]);
+  });
+
+  it("fixed: the handle stops at the new value of the next one", async () => {
+    const { card, ha } = await mountCard(three);
+    await grab(card, 0);
+    await moveTo(card, 22);
+    ha.set(TEST2, "20.0");
+    await release(card);
+    expectCalls(ha, ["input_number.set_value", TEST1, { value: 20 }]);
+    await expect.poll(() => see.positions(card)).toEqual([20, 20, 26]);
+  });
+
+  it("flexible: the handle pushes the next one from its new value", async () => {
+    const { card, ha } = await mountCard({
+      ...three,
+      handlesbehavior: "flexible",
+    });
+    await grab(card, 0);
+    await moveTo(card, 22);
+    ha.set(TEST2, "20.0");
+    await release(card);
+    expectCalls(
+      ha,
+      ["input_number.set_value", TEST2, { value: 22 }],
+      ["input_number.set_value", TEST1, { value: 22 }]
+    );
+  });
+
+  it("unconstrained: the handle passes the new value of the next one", async () => {
+    const { card, ha } = await mountCard({
+      ...three,
+      handlesbehavior: "unconstrained",
+    });
+    await grab(card, 0);
+    await moveTo(card, 22);
+    ha.set(TEST2, "20.0");
+    await release(card);
+    expectCalls(ha, ["input_number.set_value", TEST1, { value: 22 }]);
+    await expect.poll(() => see.positions(card)).toEqual([22, 20, 26]);
+  });
+
+  it("does not change an entity out of the range when another one moves", async () => {
+    const { card, ha } = await mountCard(three);
+    ha.set(TEST3, "45.0");
+    await settle(card);
+    await drag(card, 0, 21);
+    await grab(card, 2);
+    await release(card);
+    expectCalls(ha, ["input_number.set_value", TEST1, { value: 21 }]);
+  });
 });
 
 describe("refused by Home Assistant", () => {

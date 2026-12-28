@@ -51,7 +51,6 @@ services that the card calls, and changes the entities as Home Assistant does.
 | `unknown.test.ts` | an entity that has no value yet: how it looks, and how the user gives the first value |
 | `not-in-order.test.ts` | values that Home Assistant gives in the wrong order: the handles, the next move, the warning color |
 | `editor.test.ts` | the visual editor, and its conditions |
-| `known-bugs.test.ts` | see below |
 
 ### Unit tests
 
@@ -98,9 +97,3 @@ linted nor formatted.
 Each group has a `control.test.ts`. It makes a mistake on purpose, and passes
 only if the checks detect it, for the right reason. If it fails, do not trust
 the other results of the group.
-
-### Known bugs
-
-`known-bugs.test.ts` describes what the card should do, and what it does today.
-These tests pass as long as the bug is there. Once a bug is fixed, its test
-fails: replace it with a normal test.
