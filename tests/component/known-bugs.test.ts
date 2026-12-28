@@ -2,16 +2,8 @@
 // A test passes as long as the bug is there, exactly as described. Once the bug
 // is fixed, the test fails: write a normal test instead.
 
-import {
-  grab,
-  mountCard,
-  moveTo,
-  release,
-  see,
-  sleep,
-  type Config,
-} from "./harness";
-import { REF, TEST1, TEST2 } from "../fakes";
+import { grab, mountCard, moveTo, release, type Config } from "./harness";
+import { TEST1, TEST2 } from "../fakes";
 
 const two: Config = {
   min: 10,
@@ -49,21 +41,5 @@ knownBug(
       expected: ["21.0", "30.0"],
       today: ["21.0", "23.0"],
     };
-  }
-);
-
-knownBug(
-  "a reference changed during a move stays at its old place after the move",
-  async () => {
-    const { card, ha } = await mountCard({
-      ...two,
-      reference: { entity: REF },
-    });
-    await grab(card, 0);
-    await moveTo(card, 21);
-    ha.set(REF, 35);
-    await release(card);
-    await sleep(400);
-    return { got: see.reference(card), expected: 35, today: 21 };
   }
 );

@@ -160,6 +160,4 @@ On a phone, a finger that scrolls the page often touches a slider.
 The card does not do yet what this spec says:
 
 - [#70](https://github.com/marsoupilami25/flex-slider-card/issues/70): an entity
-  that changes during the move of another one gets its old value back;
-- [#75](https://github.com/marsoupilami25/flex-slider-card/issues/75): a reference
-  that changes during a move can stay at its old place.
+  that changes during the move of another one gets its old value back.
