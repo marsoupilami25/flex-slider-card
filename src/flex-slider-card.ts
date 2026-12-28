@@ -284,6 +284,8 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
       this._runtimeError = undefined;
     } catch (error) {
       this._runtimeError = this._getErrorMessage(error);
+      // The slider is not shown: render it again even if the values are the same
+      this._config.entitiesResetBaseline();
       return true;
     }
 
