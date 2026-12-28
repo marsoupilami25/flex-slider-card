@@ -19,6 +19,7 @@ import type { FlexSliderCardValuesBar } from "./flex-slider-card-valuesbar";
 import type { FlexSliderCardSlider } from "./flex-slider-card-slider";
 import { flexSliderCardConfigStub } from "./config/flex-slider-card-config-stub";
 import { assert } from "superstruct";
+import { subscribeMaxColumns } from "./utils/max-columns";
 import { getVersion } from "./utils/version";
 import { CARD_HEIGHT_BASE, INTER_CARD } from "./type/constants";
 
@@ -77,6 +78,8 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
   private _error?: string;
   @state()
   private _runtimeError?: string;
+  @state()
+  private _maxColumns?: number; // number of columns of the view, if it gives one
   @query("flex-slider-card-slider")
   private _slider?: FlexSliderCardSlider; // not there while the card shows a message
   @query("flex-slider-card-valuesbar")
@@ -87,6 +90,7 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
   private _dashboardType?: "masonry" | "sections"; // deduced from which sizing method HA calls
   private _hasDeferredEntityUpdate = false;
   private _lastAdaptiveStateConditionResult?: boolean;
+  private _unsubscribeMaxColumns?: () => void;
 
   static override styles = css`
     * {
@@ -176,11 +180,17 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
 
   public connectedCallback(): void {
     super.connectedCallback();
+    this._unsubscribeMaxColumns = subscribeMaxColumns(this, (maxColumns) => {
+      this._maxColumns = maxColumns;
+    });
     debuglog("connectedCallback");
   }
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._unsubscribeMaxColumns?.();
+    this._unsubscribeMaxColumns = undefined;
+    this._maxColumns = undefined;
     this._initPrivateDisplayData();
     this._config?.reset();
     debuglog("disconnectedCallback");
@@ -510,6 +520,7 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
 
     return checkConditionsMet(this._config.adaptiveStateConditions, this.hass, {
       entity_id: this._config.entities[0]?.entityId,
+      max_columns: this._maxColumns,
     });
   }
 

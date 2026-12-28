@@ -2,6 +2,7 @@
 
 import {
   all,
+  createCard,
   drag,
   grab,
   mountCard,
@@ -154,3 +155,58 @@ it.each(["std", "compact"] as const)(
     document.documentElement.removeAttribute("style");
   }
 );
+
+describe("the number of columns of the view (#91)", () => {
+  type Callback = (value: number, unsubscribe: () => void) => void;
+
+  /** A sections view, as the one of Home Assistant 2026.11: it answers with the context protocol. */
+  function sectionsView(columns: number) {
+    const view = document.createElement("div");
+    const callbacks = new Set<Callback>();
+    const answer = (callback: Callback): void =>
+      callback(columns, () => callbacks.delete(callback));
+    view.addEventListener("context-request", (event) => {
+      const request = event as Event & { context: unknown; callback: Callback };
+      if (request.context === "lovelace-max-columns") {
+        event.stopPropagation();
+        callbacks.add(request.callback);
+        answer(request.callback);
+      }
+    });
+    return {
+      view,
+      callbacks,
+      resize: (value: number): void => {
+        columns = value;
+        callbacks.forEach(answer);
+      },
+    };
+  }
+
+  const config = adaptive({
+    conditions: [{ condition: "view_columns", min: 2, max: 3 }],
+  });
+
+  it("is checked, and followed when the view changes", async () => {
+    const { view, callbacks, resize } = sectionsView(1);
+    const { card, root } = createCard(config, { view: "sections" });
+    view.append(root);
+    document.body.replaceChildren(view);
+    await settle(card);
+    expect(active(card)).toBe(false);
+    resize(2);
+    await settle(card);
+    expect(active(card)).toBe(true);
+    resize(4);
+    await settle(card);
+    expect(active(card)).toBe(false);
+
+    root.remove();
+    expect(callbacks.size).toBe(0);
+  });
+
+  it("is ignored in a view that does not give it", async () => {
+    const { card } = await mountCard(config);
+    expect(active(card)).toBe(true);
+  });
+});

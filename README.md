@@ -206,7 +206,7 @@ Supported condition types:
 - `numeric_state`: checks whether an entity or attribute is above and/or below a value
 - `time`: checks `after`, `before`, and/or `weekdays`
 - `screen`: checks a CSS `media_query`
-- `view_columns`: checks the dashboard column count with `min` and/or `max`
+- `view_columns`: checks the dashboard column count with `min` and/or `max`. Only sections views have one: in the other views, the condition is always true
 - `and`, `or`, `not`: groups nested conditions
 
 Rules:
