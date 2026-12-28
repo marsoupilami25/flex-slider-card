@@ -41,7 +41,7 @@ services that the card calls, and changes the entities as Home Assistant does.
 
 | File | What it checks |
 |---|---|
-| `views.test.ts` | each card of the 28 manual views shows up, without error |
+| `views.test.ts` | each card of the 29 manual views shows up, without error |
 | `display.test.ts` | title, handles, values bar, bubbles, reference, ticks, size |
 | `drag.test.ts` | a move calls the right service; short press; order of the handles |
 | `drag-display.test.ts` | the card during a move; value refused by Home Assistant |

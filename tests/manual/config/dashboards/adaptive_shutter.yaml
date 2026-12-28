@@ -1,4 +1,5 @@
-title: 5. Adaptive state and shutter
+title: 5. Adaptive state, shutter and expander
 views:
   - !include views/23_adaptive_state.yml
   - !include views/30_shutter.yml
+  - !include views/31_expander_card.yml

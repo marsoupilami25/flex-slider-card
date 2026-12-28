@@ -63,6 +63,20 @@ describe("wrong configuration", () => {
     expect(see.message(unknown.card)).toContain("colour");
   });
 
+  // Expander Card gives it to the cards that it contains (#61)
+  it.each([true, false])(
+    "accepts disabled: %s, which Home Assistant reads",
+    async (disabled) => {
+      const { card } = await mountCard({
+        entities: [{ entity: TEST1 }],
+        valuesbaractive: true,
+        disabled,
+      });
+      expect(see.message(card)).toBeUndefined();
+      expect(see.valuesBar(card)).toEqual(["19"]);
+    }
+  );
+
   it("still gives a size to Home Assistant", async () => {
     const { card } = await mountCard({ entities: [] });
     expect(card.getCardSize()).toBe(1);

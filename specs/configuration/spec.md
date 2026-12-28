@@ -32,6 +32,11 @@ requirement is the rule.
   - **CFG-ERR-1-S2**: **When** the configuration has an option that the card does not
     know, **Then** the message names this option.
 
+### Options of Home Assistant
+
+- **CFG-HA-1**: The card MUST accept `disabled`, which Home Assistant reads on every card to
+  hide it, and which other cards, such as Expander Card, give to the cards that they contain.
+
 ### Configurations of older versions
 
 - **CFG-OLD-1**: The card MUST still accept the options of version 2: `entity_min`,

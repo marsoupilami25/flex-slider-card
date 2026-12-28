@@ -1,6 +1,6 @@
 # Manual tests
 
-A Home Assistant configuration to check the card by eye: 28 views in six
+A Home Assistant configuration to check the card by eye: 29 views in six
 dashboards, with the entities, the themes and the other cards that they need.
 
 ```text
@@ -34,7 +34,8 @@ python3 -m venv ~/fsc-dev/.venv
    An existing `configuration.yaml`, `packages`, `dashboards` or `themes` is
    first renamed to `.bak`. The script also downloads into `www/`, in pinned
    versions, [card-mod](https://github.com/thomasloven/lovelace-card-mod),
-   [enhanced-shutter-card](https://github.com/marcelhoogantink/enhanced-shutter-card)
+   [enhanced-shutter-card](https://github.com/marcelhoogantink/enhanced-shutter-card),
+   [Expander Card](https://github.com/MelleD/lovelace-expander-card)
    and the background of the Glass theme.
 
 2. Build the card, and leave this command running:
@@ -77,7 +78,7 @@ The numbers in the titles keep the dashboards in this order in the sidebar:
 | *2. Horizontal masonry* | 05 to 12 |
 | *3. Vertical sections* | 13 to 16 |
 | *4. Vertical masonry* | 17 to 22 |
-| *5. Adaptive state and shutter* | 23 and 30 |
+| *5. Adaptive state, shutter and expander* | 23, 30 and 31 |
 | *6. Dark themes* | 24 to 27 |
 
 Each view explains itself, in its first column: what it tests, the labels that it
@@ -86,7 +87,7 @@ uses, and what to expect.
 What to check:
 
 - each view, in its theme, does what its *Expected* list says;
-- the views without a theme (01, 06, 12, 15, 18, 22, 23, 30) also in the dark mode
+- the views without a theme (01, 06, 12, 15, 18, 22, 23, 30, 31) also in the dark mode
   of Home Assistant: choose it in your user profile.
 
 ## Entities
@@ -129,6 +130,7 @@ These views focus on one subject:
 | `26_dark_adaptive_state.yml` | inactive card on a nearly black background (Caule Black Green) |
 | `27_dark_glass.yml` | semi-transparent card background (Caule Black Purple Glass) |
 | `30_shutter.yml` | `cover` entity, next to enhanced-shutter-card |
+| `31_expander_card.yml` | the card inside Expander Card, and `disabled` |
 
 To add a view, create its file in `config/dashboards/views/` with a `path` of its
 own, and add it to a dashboard in `config/dashboards/`. Copy the Markdown card of

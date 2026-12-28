@@ -16,6 +16,7 @@ target="${1:-$HOME/fsc-dev/config}"
 # A new version of a card also goes in extra_module_url (config/configuration.yaml).
 card_mod="https://raw.githubusercontent.com/thomasloven/lovelace-card-mod/v4.2.1"
 shutter_card="https://raw.githubusercontent.com/marcelhoogantink/enhanced-shutter-card/v1.6.1/dist"
+expander_card="https://github.com/MelleD/lovelace-expander-card/releases/download/7.5.1"
 caule="https://raw.githubusercontent.com/ricardoquecria/caule-themes-pack-1/v.1.3.3"
 
 link() {
@@ -59,6 +60,7 @@ download "$card_mod/card-mod.js" "$target/www/community/card-mod/card-mod.js" & 
 for file in enhanced-shutter-card.js esc-window.png esc-view.png esc-shutter-slat.png esc-shutter-bottom.png; do
   download "$shutter_card/$file" "$target/www/community/enhanced-shutter-card/$file" & pids+=($!)
 done
+download "$expander_card/expander-card.js" "$target/www/community/expander-card/expander-card.js" & pids+=($!)
 # Background of the theme Caule Black Purple Glass.
 download "$caule/themes/purple.jpg" "$target/www/caule/purple.jpg" & pids+=($!)
 for pid in "${pids[@]}"; do wait "$pid"; done

@@ -229,6 +229,9 @@ export type FlexSliderCardConfig = LovelaceCardConfig & {
   entity_max?: string;
   /* legacy entities configuration end */
 
+  /* Home Assistant disabled key */
+  disabled?: boolean;
+
   /* card mod */
   card_mod?: Record<string, unknown>;
 };
@@ -278,6 +281,9 @@ export const flexSliderCardConfigStruct = assign(
     entity_min: optional(string()),
     entity_max: optional(string()),
     /* legacy entities configuration end */
+
+    /* Home Assistant disabled key */
+    disabled: optional(boolean()),
 
     /* card mod */
     card_mod: optional(any()),
