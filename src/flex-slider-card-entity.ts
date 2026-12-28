@@ -7,6 +7,7 @@ import {
   getEntityType,
   isNumericEntityType,
 } from "./utils/entity-management";
+import { UNAVAILABLE_STATE, UNAVAILABLE_TEXT } from "./type/constants";
 
 export type FlexSliderCardValueType = number | string;
 type FlexSliderCardState = HomeAssistant["states"][string];
@@ -27,8 +28,10 @@ export class FlexSliderCardEntity {
   private _entityid!: string;
   private _text!: string;
   private _baselineValue: number | undefined = undefined;
+  private _baselineAvailable: boolean | undefined = undefined;
   private _callService: HomeAssistant["callService"] | null = null;
   private _state: FlexSliderCardState | undefined;
+  private _lastAvailableState: FlexSliderCardState | undefined;
 
   constructor(entityId: string, text = "") {
     this._entityid = entityId;
@@ -54,8 +57,10 @@ export class FlexSliderCardEntity {
   public update(hass: HomeAssistant): void {
     this._callService = hass.callService;
     this._state = hass.states[this.entityId];
-    if (this._state) {
+    // An unavailable entity has no attributes to check
+    if (this._state && this.isAvailable()) {
       this._assertSupportedInputDatetimeState(this._state);
+      this._lastAvailableState = this._state;
     }
   }
 
@@ -85,11 +90,11 @@ export class FlexSliderCardEntity {
     unit = "",
     showText = true
   ): string {
-    const value = this.toDisplay(sliderValue, nbdigits);
+    const value = this.isAvailable()
+      ? `${this.toDisplay(sliderValue, nbdigits)}${unit}`
+      : UNAVAILABLE_TEXT;
 
-    return showText && this._text
-      ? `${this._text}: ${value}${unit}`
-      : `${value}${unit}`;
+    return showText && this._text ? `${this._text}: ${value}` : value;
   }
 
   public toDisplay(sliderValue: number, nbdigits: number): string {
@@ -102,13 +107,21 @@ export class FlexSliderCardEntity {
     throw new Error(`Unexpected entity type '${this._entitytype}'`);
   }
 
-  public get sliderValue(): number {
-    const state = this._getState();
-    return this._fromEntity(this._getStateValue(state));
+  /** While the entity is unavailable: its last value, or undefined if it was never known. */
+  public get sliderValue(): number | undefined {
+    this._assertExists();
+    return (
+      this._lastAvailableState &&
+      this._fromEntity(this._getStateValue(this._lastAvailableState))
+    );
   }
 
   public exists(): boolean {
     return this._state !== undefined;
+  }
+
+  public isAvailable(): boolean {
+    return this._state?.state !== UNAVAILABLE_STATE;
   }
 
   /****************************************************/
@@ -135,6 +148,7 @@ export class FlexSliderCardEntity {
 
   public resetBaseline(): void {
     this._baselineValue = undefined;
+    this._baselineAvailable = undefined;
   }
 
   public getBaseline(): number | undefined {
@@ -143,21 +157,24 @@ export class FlexSliderCardEntity {
 
   public setBaseline(): void {
     this._baselineValue = this.sliderValue;
+    this._baselineAvailable = this.isAvailable();
   }
 
   public isUpdated(): boolean {
-    return this.sliderValue !== this._baselineValue;
+    return (
+      this.sliderValue !== this._baselineValue ||
+      this.isAvailable() !== this._baselineAvailable
+    );
   }
 
   /****************************************************/
   /* Utilities                                        */
   /****************************************************/
 
-  private _getState(): FlexSliderCardState {
+  private _assertExists(): void {
     if (!this._state) {
       throw new Error(`Entity '${this.entityId}' not found`);
     }
-    return this._state;
   }
 
   private _assertSupportedInputDatetimeState(state: FlexSliderCardState): void {

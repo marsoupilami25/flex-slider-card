@@ -71,6 +71,44 @@ describe("entity", () => {
     );
   });
 
+  // Home Assistant gives no attribute to an unavailable entity
+  it.each<[string, number]>([
+    [TEST1, 19],
+    [TIME_MIN, 480],
+    [COVER, 60],
+  ])("keeps the last value of %s while it is unavailable", (id, value) => {
+    const ha = new FakeHomeAssistant();
+    const entity = new FlexSliderCardEntity(id, "Text");
+    entity.update(ha.hass);
+    expect(entity.isAvailable()).toBe(true);
+    entity.setBaseline();
+    expect(entity.isUpdated()).toBe(false);
+
+    ha.set(id, "unavailable", {});
+    entity.update(ha.hass);
+    expect(entity.isAvailable()).toBe(false);
+    expect(entity.sliderValue).toBe(value);
+    expect(entity.toText(value, 1, "%")).toBe("Text: N/A");
+    expect(entity.toText(value, 1, "%", false)).toBe("N/A");
+    expect(entity.isUpdated()).toBe(true);
+    entity.setBaseline();
+    expect(entity.isUpdated()).toBe(false);
+  });
+
+  it.each([TEST1, TIME_MIN, COVER])(
+    "has no value for %s when it was never available",
+    (id) => {
+      const ha = new FakeHomeAssistant();
+      ha.set(id, "unavailable", {});
+      const entity = new FlexSliderCardEntity(id);
+      entity.update(ha.hass);
+      expect(entity.sliderValue).toBeUndefined();
+      expect(entity.isUpdated()).toBe(true);
+      entity.setBaseline();
+      expect(entity.isUpdated()).toBe(false);
+    }
+  );
+
   it("sends a whole position to a cover", async () => {
     const ha = new FakeHomeAssistant();
     const entity = new FlexSliderCardEntity(COVER);

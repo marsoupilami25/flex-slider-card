@@ -47,6 +47,7 @@ services that the card calls, and changes the entities as Home Assistant does.
 | `drag-display.test.ts` | the card during a move; value refused by Home Assistant |
 | `adaptive-state.test.ts` | active or inactive card, locked or not |
 | `errors.test.ts` | messages for a wrong configuration or a missing entity |
+| `unavailable.test.ts` | an unavailable entity: its value, its handle, the other handles |
 | `editor.test.ts` | the visual editor, and its conditions |
 | `known-bugs.test.ts` | see below |
 

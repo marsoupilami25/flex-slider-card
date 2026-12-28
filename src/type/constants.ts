@@ -10,3 +10,7 @@ export const CARD_HEIGHT_BASE = 56;
 export const INTER_CARD = 8;
 
 export const PRESS_CONFIRM_DELAY_MS = 180;
+
+/** The state that Home Assistant gives to an entity that it cannot read. */
+export const UNAVAILABLE_STATE = "unavailable";
+export const UNAVAILABLE_TEXT = "N/A";

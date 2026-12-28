@@ -102,11 +102,22 @@ knownBug(
   }
 );
 
+knownBug("the value of an unknown entity is NaN", async () => {
+  const { card, ha } = await mountCard(two);
+  ha.set(TEST1, "unknown");
+  await settle(card);
+  return {
+    got: see.valuesBar(card),
+    expected: ["N/A", "23"],
+    today: ["NaN", "23"],
+  };
+});
+
 knownBug(
-  "an unavailable entity gets a value when another handle moves",
+  "an unknown entity gets a value when another handle moves",
   async () => {
     const { card, ha } = await mountCard(two);
-    ha.set(TEST1, "unavailable");
+    ha.set(TEST1, "unknown");
     await drag(card, 1, 30);
     return {
       got: ha.calls.map((call) => [call.entity, call.data.value]),
@@ -118,17 +129,6 @@ knownBug(
     };
   }
 );
-
-knownBug("the value of an unavailable entity is NaN", async () => {
-  const { card, ha } = await mountCard(two);
-  ha.set(TEST1, "unavailable");
-  await settle(card);
-  return {
-    got: see.valuesBar(card).includes("NaN"),
-    expected: false,
-    today: true,
-  };
-});
 
 knownBug(
   "a card with a values bar and a missing entity raises an error",
@@ -170,7 +170,7 @@ knownBug(
   "a cover without position raises an error, and the card shows nothing",
   async () => {
     const ha = new FakeHomeAssistant();
-    ha.set(COVER, "unavailable", {});
+    ha.set(COVER, "open", {});
     const { card, root } = createCard(
       { entities: [{ entity: COVER }] },
       { ha }

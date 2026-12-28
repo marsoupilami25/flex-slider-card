@@ -152,6 +152,18 @@ export class FlexSliderCardSlider extends LitElement {
       color: var(--disabled-text-color);
     }
 
+    :host(:not([inactive])) .slider.std .noUi-origin.warning .noUi-handle {
+      border-color: var(--warning-color);
+    }
+
+    :host(:not([inactive])) .slider.compact .noUi-origin.warning .noUi-handle {
+      background: var(--warning-color);
+    }
+
+    :host(:not([inactive])) .slider .noUi-origin.warning .noUi-tooltip {
+      border-color: var(--warning-color);
+    }
+
     /* noUiSlider overrides */
 
     ${unsafeCSS(stdFlexSliderSliderCardCss)}
@@ -210,6 +222,7 @@ export class FlexSliderCardSlider extends LitElement {
     }
 
     this._syncDisabledState();
+    this._syncWarnings();
 
     this._slider.on("start", (_values: (number | string)[], handle: number) => {
       this._onStart(handle);
@@ -231,8 +244,11 @@ export class FlexSliderCardSlider extends LitElement {
   protected override updated(changedProps: Map<string, unknown>): void {
     if (!this._slider) return;
 
-    if (changedProps.has("disabled")) {
+    if (changedProps.has("disabled") || changedProps.has("values")) {
       this._syncDisabledState();
+    }
+    if (changedProps.has("values")) {
+      this._syncWarnings();
     }
 
     if (this._userIsUpdating || this._isSyncing) return;
@@ -392,7 +408,9 @@ export class FlexSliderCardSlider extends LitElement {
     );
     const changedIndexes = nextValues
       .map((value, index) => (currentValues[index] === value ? -1 : index))
-      .filter((index) => index !== -1);
+      .filter(
+        (index) => index !== -1 && this.config.entities[index].isAvailable()
+      );
 
     if (changedIndexes.length === 0) {
       this._valuesBarSetMode?.(FlexSliderCardValuesBarMode.DEFAULT);
@@ -487,13 +505,7 @@ export class FlexSliderCardSlider extends LitElement {
   }
 
   private _syncSliderToEntityValues(): void {
-    const values = this.config.hasReference
-      ? [
-          ...this.config.entities.map((entity) => entity.sliderValue),
-          this.config.max,
-          this.config.referenceEntity.sliderValue,
-        ]
-      : this.config.entities.map((entity) => entity.sliderValue);
+    const values = this.config.sliderValues;
 
     this._slider.set(values, false);
     this._valuesBarSetValue?.(values.slice(0, this.config.entityCount));
@@ -510,7 +522,7 @@ export class FlexSliderCardSlider extends LitElement {
   }
 
   private async _commitChangedValuesInOrder(
-    currentValues: number[],
+    currentValues: (number | undefined)[],
     nextValues: number[],
     changedIndexes: number[]
   ): Promise<void> {
@@ -521,12 +533,10 @@ export class FlexSliderCardSlider extends LitElement {
       let progressed = false;
 
       for (const index of Array.from(pendingIndexes)) {
-        const leftValue =
-          index === 0 ? Number.NEGATIVE_INFINITY : workingValues[index - 1];
-        const rightValue =
-          index === workingValues.length - 1
-            ? Number.POSITIVE_INFINITY
-            : workingValues[index + 1];
+        const [leftValue, rightValue] = FlexSliderCardSlider._getBounds(
+          workingValues,
+          index
+        );
         const targetValue = nextValues[index];
 
         if (leftValue <= targetValue && targetValue <= rightValue) {
@@ -550,38 +560,64 @@ export class FlexSliderCardSlider extends LitElement {
     values: number[],
     handle: number
   ): number[] | null {
-    if (this.config.handlesBehavior === "unconstrained") {
+    const { entities, handlesBehavior } = this.config;
+    if (
+      handlesBehavior === "unconstrained" ||
+      !entities[handle].isAvailable()
+    ) {
       return null;
     }
 
+    const isFlexible = handlesBehavior === "flexible";
     const nextValues = [...values];
 
-    if (this.config.handlesBehavior === "flexible") {
+    // A handle that cannot be pushed stops the others, if its value is known
+    const [leftBound, rightBound] = FlexSliderCardSlider._getBounds(
+      values.map((value, index) =>
+        entities[index].sliderValue === undefined ||
+        (isFlexible && entities[index].isAvailable())
+          ? undefined
+          : value
+      ),
+      handle
+    );
+    nextValues[handle] = Math.min(
+      Math.max(nextValues[handle], leftBound),
+      rightBound
+    );
+
+    if (isFlexible) {
+      let pushed = nextValues[handle];
       for (let index = handle + 1; index < nextValues.length; index += 1) {
-        if (nextValues[index] < nextValues[index - 1]) {
-          nextValues[index] = nextValues[index - 1];
+        if (entities[index].isAvailable()) {
+          pushed = Math.max(nextValues[index], pushed);
+          nextValues[index] = pushed;
         }
       }
 
+      pushed = nextValues[handle];
       for (let index = handle - 1; index >= 0; index -= 1) {
-        if (nextValues[index] > nextValues[index + 1]) {
-          nextValues[index] = nextValues[index + 1];
+        if (entities[index].isAvailable()) {
+          pushed = Math.min(nextValues[index], pushed);
+          nextValues[index] = pushed;
         }
       }
-    } else if (this.config.handlesBehavior === "fixed") {
-      const leftBound =
-        handle === 0 ? Number.NEGATIVE_INFINITY : nextValues[handle - 1];
-      const rightBound =
-        handle === nextValues.length - 1
-          ? Number.POSITIVE_INFINITY
-          : nextValues[handle + 1];
-      nextValues[handle] = Math.min(
-        Math.max(nextValues[handle], leftBound),
-        rightBound
-      );
     }
 
     return nextValues;
+  }
+
+  /** The nearest values on both sides of `index`, without the undefined ones. */
+  private static _getBounds(
+    values: (number | undefined)[],
+    index: number
+  ): [left: number, right: number] {
+    const isKnown = (value: number | undefined) => value !== undefined;
+    return [
+      values.slice(0, index).reverse().find(isKnown) ??
+        Number.NEGATIVE_INFINITY,
+      values.slice(index + 1).find(isKnown) ?? Number.POSITIVE_INFINITY,
+    ];
   }
 
   private _syncDisabledState(): void {
@@ -600,10 +636,22 @@ export class FlexSliderCardSlider extends LitElement {
     }
 
     this._slider.enable();
+    this.config.entities.forEach((entity, index) => {
+      if (!entity.isAvailable()) {
+        this._slider.disable(index);
+      }
+    });
     if (this.config.hasReference) {
       this._slider.disable(this.config.entityCount);
       this._slider.disable(this.values.length - 1);
     }
+  }
+
+  private _syncWarnings(): void {
+    const origins = this._slider.getOrigins();
+    this.config.entities.forEach((entity, index) => {
+      origins[index].classList.toggle("warning", !entity.isAvailable());
+    });
   }
 
   private _buildTooltips():
