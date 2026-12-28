@@ -62,6 +62,24 @@ To see a change of the card: leave `npm run watch:ha` running, start this Home
 Assistant, change a file of `src/`, and refresh the page. `watch:ha` starts
 neither Home Assistant nor a browser.
 
+## Spec Kit
+
+[Spec Kit](https://github.com/github/spec-kit) 1.5.1 helps to write a larger change
+before its code, with Claude Code. Its files are in the repository: nothing to
+install. The preset *lean* keeps its documents short.
+
+To change what the card does:
+
+1. Edit the `spec.md` of the part that changes, in [specs/](../specs/), by hand or
+   with Claude. For a new part, use `/speckit-specify`.
+2. `/speckit-plan`, `/speckit-tasks`, then `/speckit-implement`. They work on the
+   folder named in `.specify/feature.json`, for example
+   `{ "feature_directory": "specs/display" }`. `plan.md` and `tasks.md` are not in
+   git.
+
+The command `specify` is only needed for a new version of Spec Kit: see its
+[upgrade guide](https://github.com/github/spec-kit/blob/main/docs/upgrade.md).
+
 ## VS Code
 
 Extensions, installed in WSL when you use it:

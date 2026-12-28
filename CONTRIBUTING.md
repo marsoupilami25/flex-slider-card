@@ -66,6 +66,10 @@ there, not on GitHub. A label missing from this file is deleted.
   - `css/` holds the styles of the two formats, standard and compact.
   - `conditional/` and `frontend/` come from the Home Assistant frontend: see
     their `COPYRIGHT.md`.
+- **`specs/`**: the [specification](specs/) of the card.
+- **`.specify/`**: the files of [Spec Kit](https://github.com/github/spec-kit), with
+  the [principles of the project](.specify/memory/constitution.md). Its skills for
+  Claude Code are in `.claude/skills/`.
 - **`tests/`**: [README.md](tests/README.md) describes the tests, and
   [manual/README.md](tests/manual/README.md) the views checked by eye.
 - **`dev/`**: [README.md](dev/README.md) is the development guide: the tools,
@@ -82,6 +86,14 @@ there, not on GitHub. A label missing from this file is deleted.
 
 Work the way you like. The pull request is reviewed against what follows.
 
+- **The specification.** [specs/](specs/) says in short what the card does:
+  [handles](specs/handles/spec.md), [display](specs/display/spec.md),
+  [adaptive state](specs/adaptive-state/spec.md),
+  [configuration](specs/configuration/spec.md). A change of behavior updates it in
+  the same pull request, and a fixed bug leaves its *Known differences*. How to
+  write it, and how to number a requirement: the
+  [principles of the project](.specify/memory/constitution.md). For a larger change,
+  [Spec Kit](dev/README.md#spec-kit) can help; it is optional.
 - **Documentation.** A new or changed option is described in the
   [README](README.md), in the same pull request.
 - **The options.** A new option goes in the type of the configuration, in its
