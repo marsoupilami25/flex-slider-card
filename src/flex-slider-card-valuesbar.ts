@@ -170,7 +170,11 @@ export class FlexSliderCardValuesBar extends LitElement {
     );
   }
   private _getValueClass(handle: number): string {
-    if (!this.config?.entities[handle].isAvailable()) {
+    // As shown: with the value being changed by the user
+    const values = this.values.map((value, index) =>
+      this._isEditing(index) ? (this._userModifiedValue ?? value) : value
+    );
+    if (this.config?.hasWarning(handle, values)) {
       return "warning";
     }
     return this._isEditing(handle) ? "editing" : "";

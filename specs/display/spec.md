@@ -186,6 +186,4 @@ The user can avoid them:
 ## Known differences
 
 - [#67](https://github.com/marsoupilami25/flex-slider-card/issues/67): the bubble of
-  the reference can hide those of the handles;
-- [#77](https://github.com/marsoupilami25/flex-slider-card/issues/77): the card does not
-  warn when the values are not in order.
+  the reference can hide those of the handles.

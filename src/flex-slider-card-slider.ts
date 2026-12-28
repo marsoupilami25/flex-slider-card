@@ -13,6 +13,7 @@ import type {
   FlexSliderCardValuesBarSetValueCallback,
 } from "./flex-slider-card-valuesbar";
 import { FlexSliderCardValuesBarMode } from "./flex-slider-card-valuesbar";
+import { getBounds, isOutOfOrder } from "./utils/handles-order";
 import { debuglog, minutesToTime } from "./utils/utils";
 import { FlexSliderCardEntityType } from "./utils/entity-management";
 import {
@@ -56,7 +57,7 @@ export class FlexSliderCardSlider extends LitElement {
   private _slider!: NoUiSliderAPI; // reference to the noUiSlider instance
   private _userIsUpdating = false; // true when user is currently dragging the slider, false otherwise
   private _isSyncing = false; // true when the slider is being updated programmatically, false otherwise
-  private _isAdjustingHandles = false;
+  private _isSettingHandles = false; // true when the card itself moves the handles, not the user
   private _valuesBarSetMode: FlexSliderCardValuesBarSetModeCallback | null =
     null;
   private _valuesBarSetValue: FlexSliderCardValuesBarSetValueCallback | null =
@@ -164,6 +165,16 @@ export class FlexSliderCardSlider extends LitElement {
       border-color: var(--warning-color);
     }
 
+    /* Above the parts that it crosses, which must not show through */
+    :host(:not([inactive])) .slider .noUi-connect.warning {
+      z-index: 2;
+      background: color-mix(
+        in srgb,
+        var(--warning-color) 55%,
+        var(--card-background-color, transparent)
+      );
+    }
+
     /* noUiSlider overrides */
 
     ${unsafeCSS(stdFlexSliderSliderCardCss)}
@@ -232,8 +243,14 @@ export class FlexSliderCardSlider extends LitElement {
       void this._onChange(values);
     });
 
-    this._slider.on("update", (values: (number | string)[], handle: number) => {
-      this._onUpdate(values, handle);
+    // noUiSlider calls it at once, with the values of the entities
+    this._setHandles(() => {
+      this._slider.on(
+        "update",
+        (values: (number | string)[], handle: number) => {
+          this._onUpdate(values, handle);
+        }
+      );
     });
 
     this._slider.on("end", () => {
@@ -247,14 +264,13 @@ export class FlexSliderCardSlider extends LitElement {
     if (changedProps.has("disabled") || changedProps.has("values")) {
       this._syncDisabledState();
     }
-    if (changedProps.has("values")) {
+    if (this._userIsUpdating || this._isSyncing) {
       this._syncWarnings();
+      return;
     }
 
-    if (this._userIsUpdating || this._isSyncing) return;
-
     if (changedProps.has("values")) {
-      this._slider.set(this.values, false);
+      this._setHandles(() => this._slider.set(this.values, false));
     }
   }
 
@@ -450,27 +466,27 @@ export class FlexSliderCardSlider extends LitElement {
       return;
     }
 
-    if (!this._isAdjustingHandles) {
+    if (!this._isSettingHandles) {
       const adjustedValues = this._getAdjustedHandleValues(
         editableValues,
         handle
       );
       if (adjustedValues !== null) {
-        this._isAdjustingHandles = true;
-        try {
+        this._setHandles(() => {
           adjustedValues.forEach((value, index) => {
             if (value !== numbers[index]) {
               this._slider.setHandle(index, value, false, false);
             }
           });
-        } finally {
-          this._isAdjustingHandles = false;
-        }
+        });
         this._valuesBarSetValue?.(adjustedValues);
         return;
       }
     }
 
+    if (!this._isSettingHandles) {
+      this._syncWarnings();
+    }
     this._valuesBarSetValue?.(editableValues);
   }
 
@@ -504,10 +520,21 @@ export class FlexSliderCardSlider extends LitElement {
     return `Error occurred while updating slider values: ${String(error)}`;
   }
 
+  /** Move the handles as they are given, even if they are not in order. */
+  private _setHandles(setHandles: () => void): void {
+    this._isSettingHandles = true;
+    try {
+      setHandles();
+    } finally {
+      this._isSettingHandles = false;
+    }
+    this._syncWarnings();
+  }
+
   private _syncSliderToEntityValues(): void {
     const values = this.config.sliderValues;
 
-    this._slider.set(values, false);
+    this._setHandles(() => this._slider.set(values, false));
     this._valuesBarSetValue?.(values.slice(0, this.config.entityCount));
   }
 
@@ -528,27 +555,34 @@ export class FlexSliderCardSlider extends LitElement {
   ): Promise<void> {
     const workingValues = [...currentValues];
     const pendingIndexes = new Set(changedIndexes);
+    const isOutOfOrderAtStart = changedIndexes.some((index) =>
+      isOutOfOrder(currentValues, index)
+    );
+    const commit = async (index: number): Promise<void> => {
+      await this.config.entities[index].setSliderValue(nextValues[index]);
+      workingValues[index] = nextValues[index];
+      pendingIndexes.delete(index);
+    };
 
     while (pendingIndexes.size > 0) {
       let progressed = false;
 
       for (const index of Array.from(pendingIndexes)) {
-        const [leftValue, rightValue] = FlexSliderCardSlider._getBounds(
-          workingValues,
-          index
-        );
+        const [leftValue, rightValue] = getBounds(workingValues, index);
         const targetValue = nextValues[index];
 
         if (leftValue <= targetValue && targetValue <= rightValue) {
           // eslint-disable-next-line no-await-in-loop -- in order, so that the values never cross
-          await this.config.entities[index].setSliderValue(targetValue);
-          workingValues[index] = targetValue;
-          pendingIndexes.delete(index);
+          await commit(index);
           progressed = true;
         }
       }
 
-      if (!progressed) {
+      if (!progressed && isOutOfOrderAtStart) {
+        // No order avoids it: the values had crossed before the move
+        // eslint-disable-next-line no-await-in-loop -- one service call at a time
+        await commit([...pendingIndexes][0]);
+      } else if (!progressed) {
         throw new Error(
           "Unable to update entities while preserving non-decreasing handle order"
         );
@@ -572,7 +606,7 @@ export class FlexSliderCardSlider extends LitElement {
     const nextValues = [...values];
 
     // A handle that cannot be pushed stops the others, if its value is known
-    const [leftBound, rightBound] = FlexSliderCardSlider._getBounds(
+    const [leftBound, rightBound] = getBounds(
       values.map((value, index) =>
         entities[index].sliderValue === undefined ||
         (isFlexible && entities[index].isAvailable())
@@ -587,37 +621,18 @@ export class FlexSliderCardSlider extends LitElement {
     );
 
     if (isFlexible) {
-      let pushed = nextValues[handle];
-      for (let index = handle + 1; index < nextValues.length; index += 1) {
-        if (entities[index].isAvailable()) {
-          pushed = Math.max(nextValues[index], pushed);
-          nextValues[index] = pushed;
+      const moved = nextValues[handle];
+      entities.forEach((entity, index) => {
+        if (entity.isAvailable()) {
+          nextValues[index] =
+            index < handle
+              ? Math.min(nextValues[index], moved)
+              : Math.max(nextValues[index], moved);
         }
-      }
-
-      pushed = nextValues[handle];
-      for (let index = handle - 1; index >= 0; index -= 1) {
-        if (entities[index].isAvailable()) {
-          pushed = Math.min(nextValues[index], pushed);
-          nextValues[index] = pushed;
-        }
-      }
+      });
     }
 
     return nextValues;
-  }
-
-  /** The nearest values on both sides of `index`, without the undefined ones. */
-  private static _getBounds(
-    values: (number | undefined)[],
-    index: number
-  ): [left: number, right: number] {
-    const isKnown = (value: number | undefined) => value !== undefined;
-    return [
-      values.slice(0, index).reverse().find(isKnown) ??
-        Number.NEGATIVE_INFINITY,
-      values.slice(index + 1).find(isKnown) ?? Number.POSITIVE_INFINITY,
-    ];
   }
 
   private _syncDisabledState(): void {
@@ -647,11 +662,28 @@ export class FlexSliderCardSlider extends LitElement {
     }
   }
 
+  /** The warning color, for the handles where they are now, also during a move. */
   private _syncWarnings(): void {
+    const { entities, connect } = this.config;
+    const positions = [this._slider.get()].flat().map(Number);
     const origins = this._slider.getOrigins();
-    this.config.entities.forEach((entity, index) => {
-      origins[index].classList.toggle("warning", !entity.isAvailable());
+    entities.forEach((_, index) => {
+      origins[index].classList.toggle(
+        "warning",
+        this.config.hasWarning(index, positions)
+      );
     });
+
+    // noUiSlider only makes an element for the parts that are filled
+    const parts = this._sliderElement.querySelectorAll(".noUi-connect");
+    connect
+      .flatMap((isFilled, index) => (isFilled ? [index] : []))
+      .forEach((index, part) => {
+        parts[part].classList.toggle(
+          "warning",
+          this.config.hasWarningBefore(index, positions)
+        );
+      });
   }
 
   private _buildTooltips():

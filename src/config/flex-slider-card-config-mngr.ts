@@ -1,5 +1,6 @@
 import type { HomeAssistant } from "custom-card-helpers";
 import { FlexSliderCardEntity } from "../flex-slider-card-entity";
+import { isCrossedBefore, isOutOfOrder } from "../utils/handles-order";
 import type {
   FlexSliderCardConfig,
   FlexSliderCardDirection,
@@ -689,6 +690,29 @@ export class FlexSliderCardConfigMngr {
 
   public get sliderVerticalHeightDefault(): number {
     return this.isCompact ? 1 : 2;
+  }
+
+  /** Whether the handle `index` has the warning color, when the handles are at `values`. */
+  public hasWarning(index: number, values: number[]): boolean {
+    return (
+      !this._entities[index].isAvailable() ||
+      isOutOfOrder(this._orderedValues(values), index)
+    );
+  }
+
+  /** The same, for the filled part between the handles `index - 1` and `index`. */
+  public hasWarningBefore(index: number, values: number[]): boolean {
+    return isCrossedBefore(this._orderedValues(values), index);
+  }
+
+  /** The values that must be in order. */
+  private _orderedValues(values: number[]): (number | undefined)[] {
+    if (this.handlesBehavior === "unconstrained") {
+      return [];
+    }
+    return this._entities.map((entity, index) =>
+      entity.sliderValue === undefined ? undefined : values[index]
+    );
   }
 
   public get connect(): boolean[] {
