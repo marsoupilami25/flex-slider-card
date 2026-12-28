@@ -1,0 +1,268 @@
+type: masonry
+path: adaptive-state
+cards:
+  - type: vertical-stack
+    cards:
+      - type: entities
+        entities:
+          - input_number.inputnumbertest1
+          - input_number.inputnumbertest2
+          - input_number.inputnumbertest3
+          - input_number.inputnumbertest4
+          - input_number.inputnumbertestref
+        show_header_toggle: true
+        state_color: false
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          **Adaptive state**: the card is active or inactive, depending on conditions.
+
+          At the start, the handles Test1 to Test4 are at 19, 23, 26 and 29, and the reference (TestRef) at 21.
+
+          ### Names
+
+          A condition is in the title: **Ref>10 -> on** is active when the reference is above 10.
+
+          | Label | Meaning |
+          |:--|:--|
+          | **Std / Cmp** | standard / compact format |
+          | **Vertical** | vertical slider |
+          | **AS** | adaptive state |
+          | **Ref>10, Ref>90, Ref<10** | condition on the reference (TestRef) |
+          | **10<Ref<90** | both conditions (*and*) |
+          | **Not Ref>10** | opposite condition (*not*) |
+          | **Ctx>10** | condition without entity: it applies to the first handle (Test1) |
+          | **on** | active |
+          | **disabled** | inactive: the handles are locked |
+          | **editable** | inactive: the handles can still be moved |
+          | **VB, Bul, Tk** | values bar, bubbles, ticks |
+          | **h3** | height of the card: 3 rows |
+
+          ### Expected
+
+          - Active card: normal colors, and a green dot at the top right. Inactive card: the slider, the values and the dot are grey.
+          - Inactive, the handles are locked, except with **editable**: they are grey, but a move changes the entity.
+          - Change TestRef, with the entities above. The active cards are:
+            - TestRef at 21: **Ref>10** and **10<Ref<90**;
+            - TestRef at 95: **Ref>10** and **Ref>90**;
+            - TestRef at 5: **Not Ref>10** and **Ref<10**.
+          - **Ctx>10** does not follow TestRef: put Test1 at 5, it becomes inactive.
+          - The cards change at once, without a refresh of the page.
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Std | AS
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 10
+        max: 40
+        step: 1
+        name: Ref>10 -> on | VB+Tk
+        valuesbaractive: true
+        ticksactive: true
+        adaptivestateactive: true
+        adaptivestate:
+          conditions:
+            - condition: numeric_state
+              entity: input_number.inputnumbertestref
+              above: 10
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+            text: ""
+          - entity: input_number.inputnumbertest2
+            text: ""
+        min: 10
+        max: 40
+        step: 1
+        name: Ref>90 -> on | disabled | VB+Bul
+        valuesbaractive: true
+        bubblesactive: true
+        adaptivestateactive: true
+        adaptivestate:
+          conditions:
+            - condition: numeric_state
+              entity: input_number.inputnumbertestref
+              above: 90
+          editablewhenlinkedinactive: false
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+            text: ""
+          - entity: input_number.inputnumbertest2
+            text: ""
+        min: 10
+        max: 40
+        step: 1
+        name: Ref>90 -> on | editable | Bul+Tk
+        bubblesactive: true
+        ticksactive: true
+        adaptivestateactive: true
+        adaptivestate:
+          conditions:
+            - condition: numeric_state
+              entity: input_number.inputnumbertestref
+              above: 90
+          editablewhenlinkedinactive: true
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 10
+        max: 40
+        step: 1
+        name: Ctx>10 -> on | VB
+        valuesbaractive: true
+        adaptivestateactive: true
+        adaptivestate:
+          conditions:
+            - condition: numeric_state
+              above: 10
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Cmp | AS
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 10
+        max: 40
+        step: 1
+        name: 10<Ref<90 -> on | VB
+        format: compact
+        valuesbaractive: true
+        adaptivestateactive: true
+        adaptivestate:
+          conditions:
+            - condition: and
+              conditions:
+                - condition: numeric_state
+                  entity: input_number.inputnumbertestref
+                  above: 10
+                - condition: numeric_state
+                  entity: input_number.inputnumbertestref
+                  below: 90
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+            text: ""
+          - entity: input_number.inputnumbertest2
+            text: ""
+          - entity: input_number.inputnumbertest3
+            text: ""
+        min: 10
+        max: 40
+        step: 1
+        name: Not Ref>10 -> on | disabled | Bul
+        format: compact
+        bubblesactive: true
+        adaptivestateactive: true
+        adaptivestate:
+          conditions:
+            - condition: not
+              conditions:
+                - condition: numeric_state
+                  entity: input_number.inputnumbertestref
+                  above: 10
+          editablewhenlinkedinactive: false
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+            text: ""
+          - entity: input_number.inputnumbertest2
+            text: ""
+          - entity: input_number.inputnumbertest3
+            text: ""
+        min: 10
+        max: 40
+        step: 1
+        name: Ref<10 -> on | editable | VB
+        format: compact
+        valuesbaractive: true
+        adaptivestateactive: true
+        adaptivestate:
+          conditions:
+            - condition: numeric_state
+              entity: input_number.inputnumbertestref
+              below: 10
+          editablewhenlinkedinactive: true
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Vertical | AS
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 10
+        max: 40
+        step: 1
+        name: Std | Ref>10 -> on | Bul | h3
+        orientation: vertical
+        verticalheight: 3
+        bubblesactive: true
+        adaptivestateactive: true
+        adaptivestate:
+          conditions:
+            - condition: numeric_state
+              entity: input_number.inputnumbertestref
+              above: 10
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+            text: ""
+          - entity: input_number.inputnumbertest2
+            text: ""
+        min: 10
+        max: 40
+        step: 1
+        name: Std | Ref>90 -> on | disabled | Tk | h3
+        orientation: vertical
+        verticalheight: 3
+        ticksactive: true
+        adaptivestateactive: true
+        adaptivestate:
+          conditions:
+            - condition: numeric_state
+              entity: input_number.inputnumbertestref
+              above: 90
+          editablewhenlinkedinactive: false
+        valuesbaractive: false
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+            text: ""
+          - entity: input_number.inputnumbertest2
+            text: ""
+          - entity: input_number.inputnumbertest3
+            text: ""
+        min: 10
+        max: 40
+        step: 1
+        name: Cmp | Ref<10 -> on | editable | Bul+Tk | h3
+        format: compact
+        orientation: vertical
+        verticalheight: 3
+        bubblesactive: true
+        ticksactive: true
+        adaptivestateactive: true
+        adaptivestate:
+          conditions:
+            - condition: numeric_state
+              entity: input_number.inputnumbertestref
+              below: 10
+          editablewhenlinkedinactive: true
+        valuesbaractive: false
+title: Adaptive state

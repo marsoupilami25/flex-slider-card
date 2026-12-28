@@ -1,5 +1,5 @@
 [![GitHub release](https://img.shields.io/github/v/release/marsoupilami25/flex-slider-card?display_name=tag)](https://github.com/marsoupilami25/flex-slider-card/releases)
-[![HACS validation](https://github.com/marsoupilami25/flex-slider-card/actions/workflows/hacs.yml/badge.svg)](https://github.com/marsoupilami25/flex-slider-card/actions/workflows/hacs.yml)
+[![Validate](https://github.com/marsoupilami25/flex-slider-card/actions/workflows/validate.yml/badge.svg)](https://github.com/marsoupilami25/flex-slider-card/actions/workflows/validate.yml)
 
 # Flex Slider Card
 
@@ -117,6 +117,19 @@ The card can be configured from the visual editor or with YAML.
 | `step` | number | No | `1` | Slider step. Must be `> 0`. For `input_datetime`, rounded to whole minutes. For `cover`, sent positions are rounded to whole numbers |
 | `direction` | `ltr` \| `rtl` | No | `ltr` | Slider direction |
 
+The entity changes when the handle is released, not during the move.
+
+To avoid moves by mistake, above all on a phone:
+- a press shorter than 180 ms is ignored: the handle goes back to its place;
+- a tap on the slider, outside the handles, does nothing;
+- a gesture across the slider scrolls the page: up or down on a horizontal slider, left or right on a vertical one.
+
+If Home Assistant refuses a value, the handle goes back to its place and the message is shown.
+
+While an entity is unavailable, its value is replaced by `N/A`, and its handle is locked and shown in the warning color of the theme.
+
+An entity in the state `unknown`, which has no value yet, looks the same, but its handle is free: move it to give the first value. As long as the handle keeps the warning color, a release puts it back and changes nothing.
+
 ### `bubbles` Options
 
 Available when `bubblesactive: true`.
@@ -220,6 +233,8 @@ Rules:
 - `flexible`: moving one handle pushes adjacent handles to preserve ordering
 - `unconstrained`: handles can cross and entity values are not forced to stay ordered
 
+With `fixed` and `flexible`, an automation can still give values that are not in order, such as a minimum above its maximum. The card shows them as they are, in the warning color of the theme, until a move or an automation puts them in order.
+
 Rules:
 - All configured entities must be unique.
 - All configured entities must use compatible domains.
@@ -280,7 +295,16 @@ If the card does not appear in Home Assistant:
 
 ## Contributing
 
-Issues and pull requests are welcome.
+- **A question**, or an idea to talk over:
+  [Discussions](https://github.com/marsoupilami25/flex-slider-card/discussions).
+- **A bug** or **a feature request**:
+  [an issue](https://github.com/marsoupilami25/flex-slider-card/issues/new/choose).
+- **A security vulnerability**: privately, see
+  [SECURITY.md](https://github.com/marsoupilami25/flex-slider-card/blob/main/SECURITY.md).
+- **What the card does, in short**:
+  [the specification](https://github.com/marsoupilami25/flex-slider-card/tree/main/specs).
+- **A contribution**: welcome! The workflow is in
+  [CONTRIBUTING.md](https://github.com/marsoupilami25/flex-slider-card/blob/main/CONTRIBUTING.md).
 
 ## Examples
 

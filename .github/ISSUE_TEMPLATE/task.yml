@@ -1,0 +1,17 @@
+name: Task
+description: A small piece of work, no change of behavior (documentation, CI, dependencies, cleanup)
+labels: [tech, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a bug or a new feature, use their forms instead. For
+        documentation only, the label `tech` becomes `documentation`.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What to do
+      description: The work, and why it is needed.
+    validations:
+      required: true

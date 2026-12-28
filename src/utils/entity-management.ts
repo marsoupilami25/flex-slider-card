@@ -1,10 +1,11 @@
 export enum FlexSliderCardEntityType {
   NUMBER = "number",
   TIME = "time",
-  COVER = "cover"
+  COVER = "cover",
 }
 
-export type FlexSliderEntityDomain = "number" | "input_number" | "input_datetime" | "cover";
+export type FlexSliderEntityDomain =
+  "number" | "input_number" | "input_datetime" | "cover";
 
 export const FLEX_SLIDER_ENTITY_DOMAINS: FlexSliderEntityDomain[] = [
   "number",
@@ -18,9 +19,13 @@ export const FLEX_SLIDER_NUMBER_ENTITY_DOMAINS: FlexSliderEntityDomain[] = [
   "input_number",
 ];
 
-export function isNumericEntityType(entityType: FlexSliderCardEntityType): boolean {
-  return entityType === FlexSliderCardEntityType.NUMBER ||
-    entityType === FlexSliderCardEntityType.COVER;
+export function isNumericEntityType(
+  entityType: FlexSliderCardEntityType
+): boolean {
+  return (
+    entityType === FlexSliderCardEntityType.NUMBER ||
+    entityType === FlexSliderCardEntityType.COVER
+  );
 }
 
 export function isValidEntityId(entity: unknown): entity is string {

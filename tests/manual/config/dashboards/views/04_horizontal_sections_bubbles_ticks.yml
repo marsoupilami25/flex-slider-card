@@ -1,0 +1,444 @@
+type: sections
+path: horizontal-sections-bubbles-ticks
+sections:
+  - type: grid
+    cards:
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          The cards of the view *Basic*, with **bubbles and ticks** together: the tallest cards.
+
+          At the start, the handles Test1 to Test4 are at 19, 23, 26 and 29, and the reference (TestRef) at 21.
+
+          ### Names
+
+          A large heading applies to all the cards down to the next one. A small heading describes the card just below it.
+
+          | Label | Meaning |
+          |:--|:--|
+          | **Std / Cmp** | standard / compact format |
+          | **no tit.** | no title: the heading above gives the labels |
+          | **Bul+Tk** | bubbles and ticks |
+          | **4/1, 4/2, 5/4, 6/2, 6/3, 8/0** | ticks: number of labels / small ticks between two labels. Without these numbers: 4/0 |
+          | **VB** | values bar: the value of each handle, under the slider |
+          | **VB2** | values bar with 2 decimals |
+          | **RTL** | right to left |
+          | **inum / num / time** | entity: input_number / number / input_datetime |
+          | **g off** | no size set in the grid: the height follows the content |
+          | **r1** | rows asked in the grid (height of the card) |
+          | **d1** | 1 decimal, on the ticks (first **d1** card) or in the bubbles and the values bar (the others) |
+          | **unit** | values with a unit |
+
+          ### Expected
+
+          - From top to bottom: title, bubbles, slider, ticks, values bar, each one below the other.
+          - The first and the last label of the ticks are the ends of the slider.
+          - **6/2**, first card: the ticks have 3 decimals, the bubble only one.
+          - **5/4 | VB2**: the ticks have no decimals (18, 21, 24, 27, 30), the bubble and the values bar have 2.
+          - **8/0**: 8 times, from 00:00 to 23:59, without small ticks.
+          - **RTL**: slider, ticks and values bar are all reversed.
+          - Nothing goes over the top or the bottom of the card, even with **r1**.
+          - On a narrow card, the labels at the ends of the ticks can touch the border.
+          - Move a handle, then release it: its entity takes the value, and the other cards follow.
+  - type: grid
+    cards:
+      - type: entities
+        entities:
+          - input_number.inputnumbertest1
+          - input_number.inputnumbertest2
+          - input_number.inputnumbertest3
+          - input_number.inputnumbertest4
+          - input_number.inputnumbertestref
+        show_header_toggle: true
+        state_color: false
+        grid_options:
+          columns: full
+          rows: auto
+      - type: tile
+        entity: input_number.inputnumbertest1
+        vertical: false
+        features_position: bottom
+        grid_options:
+          columns: 6
+          rows: 1
+      - type: heading
+        heading: Std | Bul+Tk
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.5
+        name: inum | g off | 6/2
+        ticks:
+          digits: manual
+          nbdigits: 3
+          majorticks: 6
+          minorticks: 2
+        grid_options:
+          columns: null
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        bubblesactive: true
+        ticksactive: true
+        step: 10
+        name: inum | r1 | d1
+        ticks:
+          digits: manual
+          nbdigits: 1
+        grid_options:
+          columns: 9
+          rows: 1
+      - type: heading
+        icon: ""
+        heading: Std | no tit. | g off
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.5
+        grid_options:
+          columns: 12
+          rows: null
+      - type: heading
+        icon: ""
+        heading: Std | no tit. | r1 | 4/1
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.5
+        ticks:
+          majorticks: 4
+          minorticks: 1
+        grid_options:
+          columns: 12
+          rows: 1
+      - type: heading
+        icon: ""
+        heading: Std | Bul+Tk | VB
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.5
+        name: inum | g off | RTL
+        valuesbaractive: true
+        grid_options:
+          columns: null
+          rows: null
+        valuesbar:
+          unit: °C
+          mintext: Min
+          maxtext: Max
+        bubbles:
+          unit: °C
+          mintext: Min
+          maxtext: Max
+        direction: rtl
+      - type: custom:flex-slider-card
+        entity_min: input_datetime.inputheuretestmin
+        entity_max: input_datetime.inputheuretestmax
+        bubblesactive: true
+        ticksactive: true
+        step: 10
+        name: time | r1 | 8/0
+        ticks:
+          majorticks: 8
+        valuesbaractive: true
+        grid_options:
+          columns: 9
+          rows: 1
+      - type: heading
+        icon: ""
+        heading: Std | no tit. | g off | d1
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.5
+        valuesbaractive: true
+        grid_options:
+          columns: 12
+          rows: null
+        valuesbar:
+          digits: manual
+          nbdigits: 1
+          unit: °C
+        bubbles:
+          digits: manual
+          nbdigits: 1
+          unit: °C
+      - type: heading
+        icon: ""
+        heading: Std | no tit. | r1 | 5/4 | d1
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.5
+        valuesbaractive: true
+        ticks:
+          majorticks: 5
+          minorticks: 4
+        grid_options:
+          columns: 12
+          rows: 1
+        valuesbar:
+          digits: manual
+          nbdigits: 1
+          unit: °C
+        bubbles:
+          digits: manual
+          nbdigits: 1
+          unit: °C
+      - type: custom:flex-slider-card
+        entity_min: number.numbertestmin
+        entity_max: number.numbertestmax
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.5
+        name: num
+        valuesbaractive: true
+        grid_options:
+          columns: null
+          rows: null
+        valuesbar:
+          unit: °C
+          mintext: Min
+          maxtext: Max
+        bubbles:
+          unit: °C
+          mintext: Min
+          maxtext: Max
+  - type: grid
+    cards:
+      - type: heading
+        heading: Cmp | Bul+Tk
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.25
+        name: inum | g off | 6/3
+        format: compact
+        ticks:
+          majorticks: 6
+          minorticks: 3
+        grid_options:
+          columns: null
+          rows: null
+      - type: custom:flex-slider-card
+        entity_min: input_datetime.inputheuretestmin
+        entity_max: input_datetime.inputheuretestmax
+        bubblesactive: true
+        ticksactive: true
+        step: 10
+        name: time | r1 | RTL
+        format: compact
+        grid_options:
+          columns: 12
+          rows: 1
+        direction: rtl
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit. | g off
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.5
+        format: compact
+        grid_options:
+          columns: null
+          rows: null
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit. | r1 | 4/2
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.5
+        format: compact
+        ticks:
+          majorticks: 4
+          minorticks: 2
+        grid_options:
+          columns: 12
+          rows: 1
+      - type: heading
+        icon: ""
+        heading: Cmp | Bul+Tk | VB
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.5
+        name: inum | g off
+        format: compact
+        valuesbaractive: true
+        grid_options:
+          columns: null
+          rows: null
+        valuesbar:
+          unit: °C
+        bubbles:
+          unit: °C
+      - type: custom:flex-slider-card
+        entity_min: input_datetime.inputheuretestmin
+        entity_max: input_datetime.inputheuretestmax
+        bubblesactive: true
+        ticksactive: true
+        step: 10
+        name: time | r1 | 8/0
+        format: compact
+        ticks:
+          majorticks: 8
+        valuesbaractive: true
+        grid_options:
+          columns: 12
+          rows: 1
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit. | g off | unit
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.25
+        format: compact
+        valuesbaractive: true
+        grid_options:
+          columns: null
+          rows: null
+        valuesbar:
+          unit: °C
+        bubbles:
+          unit: °C
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit. | r1 | 5/4 | VB2
+        heading_style: subtitle
+        grid_options:
+          columns: full
+          rows: null
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+        bubblesactive: true
+        ticksactive: true
+        min: 18
+        max: 30
+        step: 0.5
+        format: compact
+        valuesbaractive: true
+        ticks:
+          digits: manual
+          nbdigits: 0
+          majorticks: 5
+          minorticks: 4
+        grid_options:
+          columns: 12
+          rows: 1
+        valuesbar:
+          digits: manual
+          nbdigits: 2
+          unit: °C
+        bubbles:
+          digits: manual
+          nbdigits: 2
+          unit: °C
+max_columns: 4
+theme: Caule Light Green
+cards: []
+title: Ticks & Bubbles

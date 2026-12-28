@@ -1,0 +1,6 @@
+title: 1. Horizontal sections
+views:
+  - !include views/01_horizontal_sections_basic.yml
+  - !include views/02_horizontal_sections_bubbles.yml
+  - !include views/03_horizontal_sections_ticks.yml
+  - !include views/04_horizontal_sections_bubbles_ticks.yml

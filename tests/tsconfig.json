@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vitest/globals", "vite/client", "node"]
+  },
+  "include": ["**/*.ts", "**/*.mts", "../src", "../vitest.config.mts"],
+  "exclude": ["lint/mistakes.ts"]
+}

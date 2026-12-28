@@ -1,0 +1,254 @@
+type: masonry
+path: vertical-masonry-verticallayout
+cards:
+  - type: vertical-stack
+    cards:
+      - type: entities
+        entities:
+          - input_number.inputnumbertest1
+          - input_number.inputnumbertest2
+          - input_number.inputnumbertest3
+          - input_number.inputnumbertest4
+          - input_number.inputnumbertestref
+        show_header_toggle: true
+        state_color: false
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          Side of the bubbles and of the ticks on a **vertical** slider (*verticallayout*). Every card is 3 rows high.
+
+          At the start, the handles Test1 to Test4 are at 19, 23, 26 and 29, and the reference (TestRef) at 21.
+
+          ### Names
+
+          A heading describes the cards below it.
+
+          | Label | Meaning |
+          |:--|:--|
+          | **Std / Cmp** | standard / compact format |
+          | **vlay** | vertical layout |
+          | **std** | standard layout |
+          | **mir** | mirrored layout |
+          | **Bul** | bubbles: the value next to each handle |
+          | **Tk** | ticks |
+          | **Bul+Tk** | bubbles and ticks |
+          | **5/2** | ticks: number of labels / small ticks between two labels |
+
+          ### Expected
+
+          - **std**: bubbles on the left of the slider, ticks on the right.
+          - **mir**: bubbles on the right, ticks on the left.
+          - **Bul** or **Tk** alone: the slider is on the opposite side of the card, to leave them room. **Bul+Tk**: it is in the middle.
+          - **Cmp**: the ticks are 10, 18, 25, 33 and 40. They are rounded, since a step of 1 gives no decimals.
+          - Move a handle up or down, then release it: its entity takes the value, and the other cards follow.
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Std | vlay
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        name: Bul | std
+        bubblesactive: true
+        bubbles:
+          unit: C
+          mintext: Min
+          maxtext: Max
+        orientation: vertical
+        verticalheight: 3
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        name: Bul | mir
+        bubblesactive: true
+        bubbles:
+          unit: C
+          mintext: Min
+          maxtext: Max
+        orientation: vertical
+        verticallayout: mirrored
+        verticalheight: 3
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 18
+        max: 30
+        step: 0.5
+        name: Tk | std | 5/2
+        ticksactive: true
+        ticks:
+          majorticks: 5
+          minorticks: 2
+        orientation: vertical
+        verticalheight: 3
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        min: 18
+        max: 30
+        step: 0.5
+        name: Tk | mir | 5/2
+        ticksactive: true
+        ticks:
+          majorticks: 5
+          minorticks: 2
+        orientation: vertical
+        verticallayout: mirrored
+        verticalheight: 3
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        name: Bul+Tk | std | 5/2
+        ticksactive: true
+        ticks:
+          majorticks: 5
+          minorticks: 2
+        bubblesactive: true
+        bubbles:
+          unit: C
+          mintext: Min
+          maxtext: Max
+        orientation: vertical
+        verticalheight: 3
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        name: Bul+Tk | mir | 5/2
+        ticksactive: true
+        ticks:
+          majorticks: 5
+          minorticks: 2
+        bubblesactive: true
+        bubbles:
+          unit: C
+          mintext: Min
+          maxtext: Max
+        orientation: vertical
+        verticallayout: mirrored
+        verticalheight: 3
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Cmp | vlay
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 10
+        max: 40
+        step: 1
+        name: Bul | std
+        format: compact
+        bubblesactive: true
+        orientation: vertical
+        verticalheight: 3
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        min: 10
+        max: 40
+        step: 1
+        name: Bul | mir
+        format: compact
+        bubblesactive: true
+        orientation: vertical
+        verticallayout: mirrored
+        verticalheight: 3
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+        min: 10
+        max: 40
+        step: 1
+        name: Tk | std | 5/2
+        format: compact
+        ticksactive: true
+        ticks:
+          majorticks: 5
+          minorticks: 2
+        orientation: vertical
+        verticalheight: 3
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 10
+        max: 40
+        step: 1
+        name: Tk | mir | 5/2
+        format: compact
+        ticksactive: true
+        ticks:
+          majorticks: 5
+          minorticks: 2
+        orientation: vertical
+        verticallayout: mirrored
+        verticalheight: 3
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 10
+        max: 40
+        step: 1
+        name: Bul+Tk | std | 5/2
+        format: compact
+        bubblesactive: true
+        ticksactive: true
+        ticks:
+          majorticks: 5
+          minorticks: 2
+        orientation: vertical
+        verticalheight: 3
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        min: 10
+        max: 40
+        step: 1
+        name: Bul+Tk | mir | 5/2
+        format: compact
+        bubblesactive: true
+        ticksactive: true
+        ticks:
+          majorticks: 5
+          minorticks: 2
+        orientation: vertical
+        verticallayout: mirrored
+        verticalheight: 3
+title: Vertical layout

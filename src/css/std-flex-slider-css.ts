@@ -4,7 +4,7 @@ import {
   STD_VERTICAL_CONTAINER_PADDING,
 } from "../type/constants";
 
-export const stdFlexSliderCardCss: string = `
+export const stdFlexSliderCardCss = `
 
   :host([std]) {
     display: block;

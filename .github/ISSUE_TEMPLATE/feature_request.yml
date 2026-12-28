@@ -1,0 +1,36 @@
+name: Feature request
+description: A new feature or an improvement
+labels: [enhancement, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check first that it is not [already asked](https://github.com/marsoupilami25/flex-slider-card/issues?q=is%3Aissue).
+        To discuss an idea before asking for it, use [Discussions](https://github.com/marsoupilami25/flex-slider-card/discussions/categories/ideas).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: The need, in your dashboard, with your entities. Not yet the solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like?
+      description: How the card would do it, for example with the YAML of the option. A drawing helps.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today?
+      description: Workarounds (another card, card-mod...), and why they are not enough.
+
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?

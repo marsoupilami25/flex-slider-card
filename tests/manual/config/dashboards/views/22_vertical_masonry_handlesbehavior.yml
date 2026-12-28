@@ -1,0 +1,145 @@
+type: masonry
+path: vertical-masonry-handlesbehavior
+cards:
+  - type: vertical-stack
+    cards:
+      - type: entities
+        entities:
+          - input_number.inputnumbertest1
+          - input_number.inputnumbertest2
+          - input_number.inputnumbertest3
+          - input_number.inputnumbertest4
+          - input_number.inputnumbertestref
+        show_header_toggle: true
+        state_color: false
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          What a handle does when it meets another one, on a **vertical** slider. The first handle is the highest one.
+
+          At the start, the handles Test1 to Test4 are at 19, 23, 26 and 29, and the reference (TestRef) at 21.
+
+          ### Names
+
+          A heading describes the cards below it.
+
+          | Label | Meaning |
+          |:--|:--|
+          | **Std / Cmp** | standard / compact format |
+          | **HB** | behavior of the handles (*handlesbehavior*) |
+          | **Fixed** | a handle stops on the next one |
+          | **Flexible** | a handle pushes the next ones |
+          | **Unconstrained** | the handles can cross |
+          | **Bul** | bubbles: the value next to each handle |
+          | **h3** | height of the slider: that of a card of 3 rows |
+
+          ### Expected
+
+          - Before each test, put Test1, Test2 and Test3 back in order (19, 23, 26), with the entities above.
+          - **Fixed**: move the first handle down. It stops on the second one, at 23. Only Test1 changes.
+          - **Flexible**: move the first handle down, to 28. It pushes the two others. On release, Test1, Test2 and Test3 are all at 28.
+          - **Unconstrained**: move the first handle down, to 28. It passes the two others, which stay at 23 and 26.
+          - The same with the last handle, up.
+          - The bubbles overlap when the values are close.
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Std | HB
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 10
+        max: 40
+        step: 1
+        name: Fixed | Bul | h3
+        handlesbehavior: fixed
+        bubblesactive: true
+        orientation: vertical
+        verticalheight: 3
+        valuesbaractive: false
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 10
+        max: 40
+        step: 1
+        name: Flexible | Bul | h3
+        handlesbehavior: flexible
+        bubblesactive: true
+        orientation: vertical
+        verticalheight: 3
+        valuesbaractive: false
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 10
+        max: 40
+        step: 1
+        name: Unconstrained | Bul | h3
+        handlesbehavior: unconstrained
+        bubblesactive: true
+        orientation: vertical
+        verticalheight: 3
+        valuesbaractive: false
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Cmp | HB
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 10
+        max: 40
+        step: 1
+        name: Fixed | Bul | h3
+        format: compact
+        handlesbehavior: fixed
+        bubblesactive: true
+        orientation: vertical
+        verticalheight: 3
+        valuesbaractive: false
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 10
+        max: 40
+        step: 1
+        name: Flexible | Bul | h3
+        format: compact
+        handlesbehavior: flexible
+        bubblesactive: true
+        orientation: vertical
+        verticalheight: 3
+        valuesbaractive: false
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+        min: 10
+        max: 40
+        step: 1
+        name: Unconstrained | Bul | h3
+        format: compact
+        handlesbehavior: unconstrained
+        bubblesactive: true
+        orientation: vertical
+        verticalheight: 3
+        valuesbaractive: false
+title: Handles behavior

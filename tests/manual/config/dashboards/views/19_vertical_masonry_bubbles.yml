@@ -1,0 +1,108 @@
+type: masonry
+path: vertical-masonry-bubbles
+cards:
+  - type: vertical-stack
+    cards:
+      - type: entities
+        entities:
+          - input_number.inputnumbertest1
+          - input_number.inputnumbertest2
+          - input_number.inputnumbertest3
+          - input_number.inputnumbertest4
+          - input_number.inputnumbertestref
+        show_header_toggle: true
+        state_color: false
+      - type: markdown
+        text_only: true
+        content: |-
+          ### What this view tests
+
+          The **vertical** cards of the view *Basic*, with a **bubble** on each handle. The label *Bul* is left out: every card has bubbles.
+
+          At the start, the handles Test1 to Test4 are at 19, 23, 26 and 29, and the reference (TestRef) at 21.
+
+          ### Names
+
+          A heading describes the cards below it.
+
+          | Label | Meaning |
+          |:--|:--|
+          | **Std / Cmp** | standard / compact format |
+          | **no tit.** | no title: the heading above gives the labels |
+          | **RTL** | reversed: the lowest value at the bottom |
+          | **h3** | height of the card: 3 rows |
+
+          ### Expected
+
+          - **Std** cards go from 18 to 30 by steps of 0.5, **Cmp** cards from 10 to 40 by steps of 1.
+          - One bubble on the left of each handle. The slider is on the right of the card.
+          - **Std** shows its texts *Inf* and *Sup* in the bubbles.
+          - **Cmp | RTL**: 10 is at the bottom. This card is only 1 row high: its bubbles overlap when the values are close.
+          - Without **h3**, a card is 2 rows high in **Std**, 1 row in **Cmp**.
+          - Move a handle up or down, then release it: its entity takes the value, and the other cards follow.
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+    min: 18
+    max: 30
+    step: 0.5
+    name: Std
+    bubblesactive: true
+    bubbles:
+      unit: °C
+      mintext: Inf
+      maxtext: Sup
+    orientation: vertical
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Std | no tit. | h3
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+        min: 18
+        max: 30
+        step: 0.5
+        bubblesactive: true
+        orientation: vertical
+        verticalheight: 3
+        valuesbaractive: false
+  - type: custom:flex-slider-card
+    entities:
+      - entity: input_number.inputnumbertest1
+      - entity: input_number.inputnumbertest2
+      - entity: input_number.inputnumbertest3
+    min: 10
+    max: 40
+    step: 1
+    name: Cmp | RTL
+    format: compact
+    bubblesactive: true
+    direction: rtl
+    orientation: vertical
+  - type: vertical-stack
+    cards:
+      - type: heading
+        icon: ""
+        heading: Cmp | no tit. | h3
+        heading_style: title
+      - type: custom:flex-slider-card
+        entities:
+          - entity: input_number.inputnumbertest1
+          - entity: input_number.inputnumbertest2
+          - entity: input_number.inputnumbertest3
+          - entity: input_number.inputnumbertest4
+        min: 10
+        max: 40
+        step: 1
+        format: compact
+        bubblesactive: true
+        orientation: vertical
+        verticalheight: 3
+        valuesbaractive: false
+theme: Caule Light Purple
+title: Bubbles

@@ -1,34 +1,42 @@
 import { timeToMinutes, minutesToTime } from "./utils/utils";
-import { HomeAssistant } from "custom-card-helpers";
+import type { HomeAssistant } from "custom-card-helpers";
+import type { FlexSliderEntityDomain } from "./utils/entity-management";
 import {
   FlexSliderCardEntityType,
-  FlexSliderEntityDomain,
   getEntityDomain,
   getEntityType,
   isNumericEntityType,
 } from "./utils/entity-management";
+import {
+  NO_VALUE_TEXT,
+  UNAVAILABLE_STATE,
+  UNKNOWN_STATE,
+} from "./type/constants";
 
 export type FlexSliderCardValueType = number | string;
 type FlexSliderCardState = HomeAssistant["states"][string];
 type FlexSliderCardServiceData = Record<string, FlexSliderCardValueType>;
-type FlexSliderCardServiceCall = {
+interface FlexSliderCardServiceCall {
   domain: FlexSliderEntityDomain;
   service: FlexSliderCardService;
   data: FlexSliderCardServiceData;
-};
+}
 
-type FlexSliderCardService = "set_value" | "set_datetime" | "set_cover_position";
+type FlexSliderCardService =
+  "set_value" | "set_datetime" | "set_cover_position";
 
 export class FlexSliderCardEntity {
-  
   private _domain!: FlexSliderEntityDomain;
   private _entitytype!: FlexSliderCardEntityType;
   private _service!: FlexSliderCardService;
   private _entityid!: string;
   private _text!: string;
   private _baselineValue: number | undefined = undefined;
+  private _baselineAvailable: boolean | undefined = undefined;
+  private _baselineHasValue: boolean | undefined = undefined;
   private _callService: HomeAssistant["callService"] | null = null;
   private _state: FlexSliderCardState | undefined;
+  private _lastKnownState: FlexSliderCardState | undefined;
 
   constructor(entityId: string, text = "") {
     this._entityid = entityId;
@@ -54,8 +62,10 @@ export class FlexSliderCardEntity {
   public update(hass: HomeAssistant): void {
     this._callService = hass.callService;
     this._state = hass.states[this.entityId];
-    if (this._state) {
+    // Without a value, there may be no attributes to check
+    if (this._state && this.hasValue()) {
       this._assertSupportedInputDatetimeState(this._state);
+      this._lastKnownState = this._state;
     }
   }
 
@@ -79,10 +89,19 @@ export class FlexSliderCardEntity {
     return this._entityid;
   }
 
-  public toText(sliderValue: number, nbdigits: number, unit = "", showText = true): string {
-    const value = this.toDisplay(sliderValue, nbdigits);
+  public toText(
+    sliderValue: number,
+    nbdigits: number,
+    unit = "",
+    showText = true,
+    isChosenByUser = false
+  ): string {
+    const value =
+      this.hasValue() || (isChosenByUser && this.isAvailable())
+        ? `${this.toDisplay(sliderValue, nbdigits)}${unit}`
+        : NO_VALUE_TEXT;
 
-    return showText && this._text ? `${this._text}: ${value}${unit}` : `${value}${unit}`;
+    return showText && this._text ? `${this._text}: ${value}` : value;
   }
 
   public toDisplay(sliderValue: number, nbdigits: number): string {
@@ -95,13 +114,30 @@ export class FlexSliderCardEntity {
     throw new Error(`Unexpected entity type '${this._entitytype}'`);
   }
 
-  public get sliderValue(): number {
-    const state = this._getState();
-    return this._fromEntity(this._getStateValue(state));
+  /** While the entity has no value: its last one, or undefined if it was never known. */
+  public get sliderValue(): number | undefined {
+    this._assertExists();
+    return (
+      this._lastKnownState &&
+      this._fromEntity(this._getStateValue(this._lastKnownState))
+    );
   }
 
   public exists(): boolean {
     return this._state !== undefined;
+  }
+
+  public isAvailable(): boolean {
+    return this._state?.state !== UNAVAILABLE_STATE;
+  }
+
+  /** Not when the entity is unavailable, nor when it is there without a value yet. */
+  public hasValue(): boolean {
+    if (this._state?.state === UNKNOWN_STATE) {
+      // The value of a cover is its position, not its state
+      return typeof this._state.attributes.current_position === "number";
+    }
+    return this.isAvailable();
   }
 
   /****************************************************/
@@ -118,7 +154,7 @@ export class FlexSliderCardEntity {
       serviceCall.domain,
       serviceCall.service,
       serviceCall.data,
-      { entity_id: this.entityId },
+      { entity_id: this.entityId }
     );
   }
 
@@ -128,6 +164,8 @@ export class FlexSliderCardEntity {
 
   public resetBaseline(): void {
     this._baselineValue = undefined;
+    this._baselineAvailable = undefined;
+    this._baselineHasValue = undefined;
   }
 
   public getBaseline(): number | undefined {
@@ -136,21 +174,26 @@ export class FlexSliderCardEntity {
 
   public setBaseline(): void {
     this._baselineValue = this.sliderValue;
+    this._baselineAvailable = this.isAvailable();
+    this._baselineHasValue = this.hasValue();
   }
 
   public isUpdated(): boolean {
-    return this.sliderValue !== this._baselineValue;
+    return (
+      this.sliderValue !== this._baselineValue ||
+      this.isAvailable() !== this._baselineAvailable ||
+      this.hasValue() !== this._baselineHasValue
+    );
   }
 
   /****************************************************/
   /* Utilities                                        */
   /****************************************************/
 
-  private _getState(): FlexSliderCardState {
+  private _assertExists(): void {
     if (!this._state) {
       throw new Error(`Entity '${this.entityId}' not found`);
     }
-    return this._state;
   }
 
   private _assertSupportedInputDatetimeState(state: FlexSliderCardState): void {
@@ -167,8 +210,8 @@ export class FlexSliderCardEntity {
 
     throw new Error(
       `Entity '${this.entityId}' must be a time-only input_datetime ` +
-      `(has_time: true, has_date: false); got has_time: ${String(state.attributes.has_time)}, ` +
-      `has_date: ${String(state.attributes.has_date)}`
+        `(has_time: true, has_date: false); got has_time: ${String(state.attributes.has_time)}, ` +
+        `has_date: ${String(state.attributes.has_date)}`
     );
   }
 
@@ -176,7 +219,9 @@ export class FlexSliderCardEntity {
     if (this._entitytype === FlexSliderCardEntityType.COVER) {
       const currentPosition = state.attributes.current_position;
       if (typeof currentPosition !== "number") {
-        throw new Error(`Cover entity '${this.entityId}' does not expose a numeric current_position`);
+        throw new Error(
+          `Cover entity '${this.entityId}' does not expose a numeric current_position`
+        );
       }
       return currentPosition;
     }
@@ -208,7 +253,7 @@ export class FlexSliderCardEntity {
         throw new Error(`Unexpected entity type '${this._entitytype}'`);
     }
   }
-  
+
   private _fromEntity(entityValue: FlexSliderCardValueType): number {
     if (isNumericEntityType(this._entitytype)) {
       return Number(entityValue);
@@ -218,5 +263,4 @@ export class FlexSliderCardEntity {
     }
     throw new Error(`Unexpected entity type '${this._entitytype}'`);
   }
-
 }

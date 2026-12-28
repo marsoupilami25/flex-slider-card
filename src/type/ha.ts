@@ -11,5 +11,3 @@ export const lovelaceCardConfigStruct = object({
   grid_options: any(),
   visibility: any(),
 });
-
-
