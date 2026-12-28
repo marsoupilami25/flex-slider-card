@@ -12,6 +12,13 @@ import {
 
 const one: Config = { entities: [{ entity: TEST1 }] };
 
+const two: Config = {
+  min: 10,
+  max: 40,
+  entities: [{ entity: TEST1 }, { entity: TEST2 }],
+  valuesbaractive: true,
+};
+
 describe("wrong configuration", () => {
   it.each<[string, Config, string]>([
     [
@@ -106,6 +113,17 @@ describe("entities", () => {
     await settle(card);
     expect(see.message(card)).toBeUndefined();
     expect(see.positions(card)).toEqual([19, 50]);
+  });
+
+  it("shows the card when a missing entity comes back with the same value (#72)", async () => {
+    const { card, ha } = await mountCard(two);
+    ha.remove(TEST2);
+    await settle(card);
+    expect(see.message(card)).toBe("Entities not found");
+    ha.set(TEST2, "23.0");
+    await settle(card);
+    expect(see.message(card)).toBeUndefined();
+    expect(see.positions(card)).toEqual([19, 23]);
   });
 
   it("shows a message for a missing reference", async () => {

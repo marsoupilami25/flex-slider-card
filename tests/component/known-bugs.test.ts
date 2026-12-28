@@ -85,22 +85,6 @@ knownBug(
 );
 
 knownBug(
-  "the message stays when a missing entity comes back with the same value",
-  async () => {
-    const { card, ha } = await mountCard(two);
-    ha.remove(TEST2);
-    await settle(card);
-    ha.set(TEST2, "23.0");
-    await settle(card);
-    return {
-      got: see.message(card),
-      expected: undefined,
-      today: "Entities not found",
-    };
-  }
-);
-
-knownBug(
   "a card with a values bar and a missing entity raises an error",
   async () => {
     const ha = new FakeHomeAssistant();

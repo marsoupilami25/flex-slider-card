@@ -294,6 +294,7 @@ export class FlexSliderCard extends LitElement implements LovelaceCard {
     this._lastAdaptiveStateConditionResult = adaptiveStateConditionResult;
 
     if (!this._config.entitiesExist()) {
+      this._config.entitiesResetBaseline();
       return true;
     }
 
