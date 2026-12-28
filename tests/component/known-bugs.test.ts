@@ -3,7 +3,6 @@
 // is fixed, the test fails: write a normal test instead.
 
 import {
-  createCard,
   grab,
   mountCard,
   moveTo,
@@ -12,7 +11,7 @@ import {
   sleep,
   type Config,
 } from "./harness";
-import { COVER, FakeHomeAssistant, REF, TEST1, TEST2 } from "../fakes";
+import { REF, TEST1, TEST2 } from "../fakes";
 
 const two: Config = {
   min: 10,
@@ -35,20 +34,6 @@ function knownBug(name: string, check: () => Promise<Result>): void {
     );
     expect(got).toEqual(today);
   });
-}
-
-/** Run `action`, and return the errors that the card lets go. */
-async function uncaught(action: () => Promise<void>): Promise<string[]> {
-  const errors: string[] = [];
-  const listener = (event: PromiseRejectionEvent): void => {
-    errors.push(String((event.reason as Error).message));
-    event.preventDefault();
-  };
-  window.addEventListener("unhandledrejection", listener);
-  await action();
-  await sleep(50);
-  window.removeEventListener("unhandledrejection", listener);
-  return errors;
 }
 
 knownBug(
@@ -80,28 +65,6 @@ knownBug(
     await release(card);
     await sleep(400);
     return { got: see.reference(card), expected: 35, today: 21 };
-  }
-);
-
-knownBug(
-  "a cover without position raises an error, and the card shows nothing",
-  async () => {
-    const ha = new FakeHomeAssistant();
-    ha.set(COVER, "open", {});
-    const { card, root } = createCard(
-      { entities: [{ entity: COVER }] },
-      { ha }
-    );
-    const errors = await uncaught(async () => {
-      document.body.replaceChildren(root);
-      await sleep(50);
-    });
-    const message = `Cover entity '${COVER}' does not expose a numeric current_position`;
-    return {
-      got: { errors, shown: see.message(card) },
-      expected: { errors: [], shown: message },
-      today: { errors: [message], shown: undefined },
-    };
   }
 );
 

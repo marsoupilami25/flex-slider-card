@@ -65,6 +65,7 @@ export class FlexSliderCardEntity {
     // Without a value, there may be no attributes to check
     if (this._state && this.hasValue()) {
       this._assertSupportedInputDatetimeState(this._state);
+      this._getStateValue(this._state); // raises an error for a cover without position
       this._lastKnownState = this._state;
     }
   }

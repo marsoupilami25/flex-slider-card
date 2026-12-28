@@ -152,6 +152,8 @@ On a phone, a finger that scrolls the page often touches a slider.
     at 22, **Then** the second entity is set to 22, and the other ones do not change.
   - **HDL-MISS-8-S3**: **Given** the same handles, and `handlesbehavior` is `flexible`,
     **When** the user moves the second one to 30, **Then** it pushes the third one to 30.
+- **HDL-MISS-9**: For a cover that gives no position, the card MUST show a message instead of
+  the slider, and show the slider once the position is there.
 
 ## Known differences
 
@@ -159,7 +161,5 @@ The card does not do yet what this spec says:
 
 - [#70](https://github.com/marsoupilami25/flex-slider-card/issues/70): an entity
   that changes during the move of another one gets its old value back;
-- [#74](https://github.com/marsoupilami25/flex-slider-card/issues/74): a cover
-  without position gives an empty card;
 - [#75](https://github.com/marsoupilami25/flex-slider-card/issues/75): a reference
   that changes during a move can stay at its old place.

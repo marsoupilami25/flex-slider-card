@@ -181,6 +181,35 @@ describe("entities", () => {
     }
   );
 
+  it("shows a message for a cover without position, then the card (#74)", async () => {
+    const ha = new FakeHomeAssistant();
+    ha.set(COVER, "open", {});
+    const { card, root } = createCard(
+      { entities: [{ entity: COVER }] },
+      { ha }
+    );
+    const errors = await uncaught(async () => {
+      document.body.replaceChildren(root);
+      await sleep(50);
+    });
+    const message = `Cover entity '${COVER}' does not expose a numeric current_position`;
+    expect(errors).toEqual([]);
+    expect(see.message(card)).toBe(message);
+
+    ha.set(COVER, "open", { current_position: 60 });
+    await settle(card);
+    expect(see.message(card)).toBeUndefined();
+    expect(see.positions(card)).toEqual([60]);
+
+    // The same position as before
+    ha.set(COVER, "open", {});
+    await settle(card);
+    expect(see.message(card)).toBe(message);
+    ha.set(COVER, "open", { current_position: 60 });
+    await settle(card);
+    expect(see.message(card)).toBeUndefined();
+  });
+
   it("shows a message for a missing reference", async () => {
     const ha = new FakeHomeAssistant();
     ha.remove(REF);
