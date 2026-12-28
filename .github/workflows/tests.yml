@@ -1,0 +1,69 @@
+name: Tests
+
+# The lint, the tests of the card and the visual tests (tests/README.md)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call: # by release.yml: no release without the tests
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run of the previous one. Called by
+# release.yml, github.workflow is "Release" and github.ref the tag: never
+# cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # ESLint, Prettier, the types, and their control tests
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:lint
+
+  # Component and unit tests, then the build
+  card:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npm test
+      - run: npm run build
+
+  # The images of the views. The tests start the browser themselves, with Docker.
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:visual
+      # In the page of the run, section Artifacts: the images obtained, and the
+      # pixels that differ. Those named "control" are wrong on purpose.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: visual-differences
+          path: tests/visual/differences/
+          if-no-files-found: ignore

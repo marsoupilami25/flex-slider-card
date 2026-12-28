@@ -1,4 +1,6 @@
-.claude/
+.claude/*
+!.claude/CLAUDE.md
+!.claude/skills/
 dist/
 .vscode/settings.json
 node_modules/
@@ -6,3 +8,9 @@ coverage/
 .vitest/
 __screenshots__/
 tests/visual/differences/
+# Working files of Spec Kit
+specs/*/plan.md
+specs/*/tasks.md
+# Comments of the reviews (MRSF)
+*.review.yaml
+*.review.json

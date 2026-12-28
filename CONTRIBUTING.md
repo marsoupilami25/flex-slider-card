@@ -28,10 +28,14 @@ Every change goes the same way, the maintainer's included:
 3. **A pull request** to `main`, filled from its template:
    - `Fixes #<issue number>` in the description;
    - the type of the change. It becomes **exactly one label of type** (below),
-     which the maintainer sets if you cannot.
-4. **The checks.** Run the tests and the lint on your computer
-   ([dev/README.md](dev/README.md#before-a-pull-request)). GitHub checks that
-   HACS accepts the card.
+     which the maintainer sets if you cannot. The check `pr-rules` fails
+     without the issue or the label.
+4. **The checks** must pass:
+   - `lint`, `card` and `visual`: the lint, the tests and the build. Run them on
+     your computer first ([dev/README.md](dev/README.md#before-a-pull-request));
+   - `hacs`: HACS accepts the card;
+   - `ha-config`: the latest Home Assistant accepts the configuration of the
+     manual tests.
 5. **Squash merge**: the title of the pull request becomes the commit on
    `main`. Write it as the line of a changelog, e.g. *Add a color per handle*.
 
@@ -62,6 +66,10 @@ there, not on GitHub. A label missing from this file is deleted.
   - `css/` holds the styles of the two formats, standard and compact.
   - `conditional/` and `frontend/` come from the Home Assistant frontend: see
     their `COPYRIGHT.md`.
+- **`specs/`**: the [specification](specs/) of the card.
+- **`.specify/`**: the files of [Spec Kit](https://github.com/github/spec-kit), with
+  the [principles of the project](.specify/memory/constitution.md). Its skills for
+  Claude Code are in `.claude/skills/`.
 - **`tests/`**: [README.md](tests/README.md) describes the tests, and
   [manual/README.md](tests/manual/README.md) the views checked by eye.
 - **`dev/`**: [README.md](dev/README.md) is the development guide: the tools,
@@ -78,6 +86,14 @@ there, not on GitHub. A label missing from this file is deleted.
 
 Work the way you like. The pull request is reviewed against what follows.
 
+- **The specification.** [specs/](specs/) says in short what the card does:
+  [handles](specs/handles/spec.md), [display](specs/display/spec.md),
+  [adaptive state](specs/adaptive-state/spec.md),
+  [configuration](specs/configuration/spec.md). A change of behavior updates it in
+  the same pull request, and a fixed bug leaves its *Known differences*. How to
+  write it, and how to number a requirement: the
+  [principles of the project](.specify/memory/constitution.md). For a larger change,
+  [Spec Kit](dev/README.md#spec-kit) can help; it is optional.
 - **Documentation.** A new or changed option is described in the
   [README](README.md), in the same pull request.
 - **The options.** A new option goes in the type of the configuration, in its
