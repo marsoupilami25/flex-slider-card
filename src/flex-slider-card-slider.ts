@@ -96,9 +96,18 @@ export class FlexSliderCardSlider extends LitElement {
       touch-action: pan-x pinch-zoom;
     }
 
-    /* noUiSlider writes inline z-index values; keep the reference handle and bubble above editable handles. */
+    /* noUiSlider writes inline z-index values; keep the mark of the reference above the handles. */
     .slider .noUi-origin.display-reference-origin {
       z-index: 1000 !important;
+    }
+
+    /* Its bubble has a handle of its own, hidden, to be below the bubbles of the handles. */
+    .slider .noUi-origin.display-reference-origin.reference-bubble-origin {
+      z-index: 1 !important;
+    }
+
+    .slider .noUi-origin.reference-bubble-origin .noUi-handle {
+      background: transparent !important;
     }
 
     :host([inactive]) .slider.std.noUi-target,
@@ -231,8 +240,12 @@ export class FlexSliderCardSlider extends LitElement {
     if (this.config.hasReference) {
       const origins = this._slider.getOrigins();
       origins[this.config.entityCount]?.classList.add("ghost-max-origin");
-      origins[this.values.length - 1]?.classList.add(
+      origins[this.config.entityCount + 1]?.classList.add(
         "display-reference-origin"
+      );
+      origins[this.config.entityCount + 2]?.classList.add(
+        "display-reference-origin",
+        "reference-bubble-origin"
       );
     }
 
@@ -731,9 +744,12 @@ export class FlexSliderCardSlider extends LitElement {
         this._slider.disable(index);
       }
     });
-    if (this.config.hasReference) {
-      this._slider.disable(this.config.entityCount);
-      this._slider.disable(this.values.length - 1);
+    for (
+      let index = this.config.entityCount;
+      index < this.values.length;
+      index += 1
+    ) {
+      this._slider.disable(index); // the ones of the reference
     }
   }
 
@@ -779,12 +795,12 @@ export class FlexSliderCardSlider extends LitElement {
       );
 
     if (this.config.hasReference) {
-      tooltips.push(false);
-      tooltips.push(
-        this.config.hasReferenceBubble
-          ? { to: (value: number) => this._sliderToReferenceBubble(value) }
-          : false
-      );
+      tooltips.push(false, false);
+    }
+    if (this.config.hasReferenceBubble) {
+      tooltips.push({
+        to: (value: number) => this._sliderToReferenceBubble(value),
+      });
     }
 
     return tooltips;

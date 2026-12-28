@@ -203,6 +203,10 @@ function opacity(element: Element): number {
   return Number(getComputedStyle(element).opacity);
 }
 
+/** The bubble of the reference has a handle of its own, hidden. */
+export const REFERENCE_MARK =
+  ".display-reference-origin:not(.reference-bubble-origin) .noUi-handle";
+
 /** What a user sees of a card. */
 export const see = {
   /** The message shown in place of the card. */
@@ -225,7 +229,7 @@ export const see = {
     see.handles(card).map((handle) => valueAt(card, center(handle))),
   /** The position of the mark of the reference, as a value. */
   reference: (card: Element): number =>
-    valueAt(card, center(one(card, ".display-reference-origin .noUi-handle"))),
+    valueAt(card, center(one(card, REFERENCE_MARK))),
   bubbles: (card: Element): string[] =>
     all(card, ".noUi-origin:not(.display-reference-origin) .noUi-tooltip")
       .filter((bubble) => opacity(bubble) > 0)
