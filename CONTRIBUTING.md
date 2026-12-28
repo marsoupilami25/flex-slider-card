@@ -33,7 +33,7 @@ Every change goes the same way, the maintainer's included:
 4. **The checks** must pass:
    - `lint`, `card` and `visual`: the lint, the tests and the build. Run them on
      your computer first ([dev/README.md](dev/README.md#before-a-pull-request));
-   - `hacs`: HACS accepts the card;
+   - `hacs`: HACS accepts the card (skipped when the pull request comes from a fork);
    - `ha-config`: the latest Home Assistant accepts the configuration of the
      manual tests.
 5. **Squash merge**: the title of the pull request becomes the commit on
