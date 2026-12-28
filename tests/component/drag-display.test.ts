@@ -12,6 +12,7 @@ import {
   type Config,
 } from "./harness";
 import { REF, TEST1, TEST2, TEST3 } from "../fakes";
+import { expectCalls } from "./checks";
 
 const three: Config = {
   min: 10,
@@ -76,6 +77,51 @@ describe("changes of Home Assistant during a move", () => {
     expect(ha.calls).toEqual([]);
     await expect.poll(() => see.reference(card)).toBe(35);
     expect(see.positions(card)).toEqual([19, 23, 26]);
+  });
+
+  it("shows a reference that changed, after a move that changes an entity (#75)", async () => {
+    const { card, ha } = await mountCard({
+      ...three,
+      reference: { entity: REF },
+    });
+    await grab(card, 0);
+    await moveTo(card, 21);
+    ha.set(REF, 35);
+    await release(card);
+    await expect.poll(() => see.reference(card)).toBe(35);
+    expect(see.positions(card)).toEqual([21, 23, 26]);
+  });
+
+  it("shows what changed while Home Assistant was answering (#75)", async () => {
+    const { card, ha } = await mountCard({
+      ...three,
+      reference: { entity: REF },
+    });
+    let answer = (): void => undefined;
+    const { callService } = ha.hass;
+    ha.hass.callService = async (...call) => {
+      await new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      await callService(...call);
+    };
+    card.hass = { ...ha.hass };
+    await drag(card, 0, 21);
+    // The entity of the moved handle still has its old value
+    card.hass = {
+      ...ha.hass,
+      states: {
+        ...ha.hass.states,
+        [REF]: { ...ha.hass.states[REF], state: "35" },
+      },
+    };
+    await settle(card);
+    expect(see.positions(card)).toEqual([21, 23, 26]);
+    ha.set(REF, 35);
+    answer();
+    await expect.poll(() => see.reference(card)).toBe(35);
+    await expect.poll(() => see.positions(card)).toEqual([21, 23, 26]);
+    expectCalls(ha, ["input_number.set_value", TEST1, { value: 21 }]);
   });
 });
 

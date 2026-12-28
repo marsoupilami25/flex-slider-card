@@ -61,6 +61,7 @@ export class FlexSliderCardSlider extends LitElement {
   private _hasMoved = false; // true when the user has moved a handle since the start or the last change
   private _isPlaced = false; // true once this handle has been at a place where it may stay
   private _isSyncing = false; // true when the slider is being updated programmatically, false otherwise
+  private _hasMissedValues = false; // true when new values came while the slider could not follow them
   private _isSettingHandles = false; // true when the card itself moves the handles, not the user
   private _valuesBarSetMode: FlexSliderCardValuesBarSetModeCallback | null =
     null;
@@ -282,11 +283,13 @@ export class FlexSliderCardSlider extends LitElement {
       this._syncDisabledState();
     }
     if (this._userIsUpdating || this._isSyncing) {
+      this._hasMissedValues ||= changedProps.has("values");
       this._syncWarnings();
       return;
     }
 
     if (changedProps.has("values")) {
+      this._hasMissedValues = false;
       this._setHandles(() => this._slider.set(this.values, false));
     }
   }
@@ -490,6 +493,12 @@ export class FlexSliderCardSlider extends LitElement {
       this._isSyncing = false;
       // eslint-disable-next-line no-unsafe-finally -- kept as is: it also hides an error of the lines above
       if (this._userIsUpdating) return;
+      // The entities that have just been changed may not have their new value yet
+      this._catchUp((index) =>
+        changedIndexes.includes(index)
+          ? entities[index].sliderValue === currentValues[index]
+          : false
+      );
       this._valuesBarSetMode?.(FlexSliderCardValuesBarMode.DEFAULT);
     }
   }
@@ -547,6 +556,7 @@ export class FlexSliderCardSlider extends LitElement {
     this._userIsUpdating = false;
     this._emitUserUpdateStateChanged(false);
     if (this._isSyncing) return;
+    this._catchUp();
     this._valuesBarSetMode?.(FlexSliderCardValuesBarMode.DEFAULT);
   }
 
@@ -601,8 +611,21 @@ export class FlexSliderCardSlider extends LitElement {
   private _syncSliderToEntityValues(): void {
     const values = this.config.sliderValues;
 
+    this._hasMissedValues = false;
     this._setHandles(() => this._slider.set(values, false));
     this._valuesBarSetValue?.(values.slice(0, this.config.entityCount));
+  }
+
+  /** Show the values that came while the slider could not follow them, except for some handles. */
+  private _catchUp(isKept: (index: number) => boolean = () => false): void {
+    if (!this._hasMissedValues) {
+      return;
+    }
+    this._hasMissedValues = false;
+    const values = this.config.sliderValues.map(
+      (value, index) => (isKept(index) ? null : value) // null: the handle stays where it is
+    );
+    this._setHandles(() => this._slider.set(values as number[], false));
   }
 
   private async _commitChangedValues(
