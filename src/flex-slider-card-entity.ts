@@ -7,7 +7,11 @@ import {
   getEntityType,
   isNumericEntityType,
 } from "./utils/entity-management";
-import { UNAVAILABLE_STATE, UNAVAILABLE_TEXT } from "./type/constants";
+import {
+  NO_VALUE_TEXT,
+  UNAVAILABLE_STATE,
+  UNKNOWN_STATE,
+} from "./type/constants";
 
 export type FlexSliderCardValueType = number | string;
 type FlexSliderCardState = HomeAssistant["states"][string];
@@ -29,9 +33,10 @@ export class FlexSliderCardEntity {
   private _text!: string;
   private _baselineValue: number | undefined = undefined;
   private _baselineAvailable: boolean | undefined = undefined;
+  private _baselineHasValue: boolean | undefined = undefined;
   private _callService: HomeAssistant["callService"] | null = null;
   private _state: FlexSliderCardState | undefined;
-  private _lastAvailableState: FlexSliderCardState | undefined;
+  private _lastKnownState: FlexSliderCardState | undefined;
 
   constructor(entityId: string, text = "") {
     this._entityid = entityId;
@@ -57,10 +62,10 @@ export class FlexSliderCardEntity {
   public update(hass: HomeAssistant): void {
     this._callService = hass.callService;
     this._state = hass.states[this.entityId];
-    // An unavailable entity has no attributes to check
-    if (this._state && this.isAvailable()) {
+    // Without a value, there may be no attributes to check
+    if (this._state && this.hasValue()) {
       this._assertSupportedInputDatetimeState(this._state);
-      this._lastAvailableState = this._state;
+      this._lastKnownState = this._state;
     }
   }
 
@@ -88,11 +93,13 @@ export class FlexSliderCardEntity {
     sliderValue: number,
     nbdigits: number,
     unit = "",
-    showText = true
+    showText = true,
+    isChosenByUser = false
   ): string {
-    const value = this.isAvailable()
-      ? `${this.toDisplay(sliderValue, nbdigits)}${unit}`
-      : UNAVAILABLE_TEXT;
+    const value =
+      this.hasValue() || (isChosenByUser && this.isAvailable())
+        ? `${this.toDisplay(sliderValue, nbdigits)}${unit}`
+        : NO_VALUE_TEXT;
 
     return showText && this._text ? `${this._text}: ${value}` : value;
   }
@@ -107,12 +114,12 @@ export class FlexSliderCardEntity {
     throw new Error(`Unexpected entity type '${this._entitytype}'`);
   }
 
-  /** While the entity is unavailable: its last value, or undefined if it was never known. */
+  /** While the entity has no value: its last one, or undefined if it was never known. */
   public get sliderValue(): number | undefined {
     this._assertExists();
     return (
-      this._lastAvailableState &&
-      this._fromEntity(this._getStateValue(this._lastAvailableState))
+      this._lastKnownState &&
+      this._fromEntity(this._getStateValue(this._lastKnownState))
     );
   }
 
@@ -122,6 +129,15 @@ export class FlexSliderCardEntity {
 
   public isAvailable(): boolean {
     return this._state?.state !== UNAVAILABLE_STATE;
+  }
+
+  /** Not when the entity is unavailable, nor when it is there without a value yet. */
+  public hasValue(): boolean {
+    if (this._state?.state === UNKNOWN_STATE) {
+      // The value of a cover is its position, not its state
+      return typeof this._state.attributes.current_position === "number";
+    }
+    return this.isAvailable();
   }
 
   /****************************************************/
@@ -149,6 +165,7 @@ export class FlexSliderCardEntity {
   public resetBaseline(): void {
     this._baselineValue = undefined;
     this._baselineAvailable = undefined;
+    this._baselineHasValue = undefined;
   }
 
   public getBaseline(): number | undefined {
@@ -158,12 +175,14 @@ export class FlexSliderCardEntity {
   public setBaseline(): void {
     this._baselineValue = this.sliderValue;
     this._baselineAvailable = this.isAvailable();
+    this._baselineHasValue = this.hasValue();
   }
 
   public isUpdated(): boolean {
     return (
       this.sliderValue !== this._baselineValue ||
-      this.isAvailable() !== this._baselineAvailable
+      this.isAvailable() !== this._baselineAvailable ||
+      this.hasValue() !== this._baselineHasValue
     );
   }
 

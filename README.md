@@ -128,6 +128,8 @@ If Home Assistant refuses a value, the handle goes back to its place and the mes
 
 While an entity is unavailable, its value is replaced by `N/A`, and its handle is locked and shown in the warning color of the theme.
 
+An entity in the state `unknown`, which has no value yet, looks the same, but its handle is free: move it to give the first value. As long as the handle keeps the warning color, a release puts it back and changes nothing.
+
 ### `bubbles` Options
 
 Available when `bubblesactive: true`.

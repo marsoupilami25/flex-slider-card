@@ -692,10 +692,18 @@ export class FlexSliderCardConfigMngr {
     return this.isCompact ? 1 : 2;
   }
 
-  /** Whether the handle `index` has the warning color, when the handles are at `values`. */
-  public hasWarning(index: number, values: number[]): boolean {
+  /**
+   * Whether the handle `index` has the warning color, when the handles are at `values`.
+   * `isChosenByUser`: the user is giving it a value that it may have.
+   */
+  public hasWarning(
+    index: number,
+    values: number[],
+    isChosenByUser = false
+  ): boolean {
+    const entity = this._entities[index];
     return (
-      !this._entities[index].isAvailable() ||
+      !(entity.hasValue() || (isChosenByUser && entity.isAvailable())) ||
       isOutOfOrder(this._orderedValues(values), index)
     );
   }
